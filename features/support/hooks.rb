@@ -8,8 +8,11 @@ require 'fileutils'
 # Hooks de EJECUCION completa (no vistos en clase): BeforeAll / AfterAll
 # ---------------------------------------------------------------------------
 BeforeAll do
+  # Cada ejecucion empieza con la carpeta de capturas limpia (evita acumular capturas de corridas anteriores)
   FileUtils.mkdir_p('reports/screenshots')
+  FileUtils.rm_f(Dir.glob('reports/screenshots/*.{png,html}'))
   FileUtils.mkdir_p('reports/evidence')
+  FileUtils.rm_f(Dir.glob('reports/evidence/*.png')) if ENV['EVIDENCE'] == 'true'
   $suite_started_at = Time.now
   $scenario_count   = 0
   $scenario_results = Hash.new(0)
