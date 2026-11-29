@@ -1,6 +1,6 @@
 # Automatización de Smoke Test - SauceDemo
 
-![Estado](https://img.shields.io/badge/estado-en%20desarrollo-yellow)
+![Estado](https://img.shields.io/badge/estado-completo-brightgreen)
 ![BDD](https://img.shields.io/badge/BDD-Cucumber-brightgreen)
 ![Ruby](https://img.shields.io/badge/Ruby-3.x-red)
 
@@ -23,21 +23,33 @@ Los escenarios siguen el **estilo imperativo**: cada paso describe una acción c
 (escribir en un campo, hacer clic en un botón) y se reutilizan unos pocos pasos genéricos.
 
 Todos los escenarios forman el **Smoke Test**: cubren el flujo crítico de compra del sitio. Cada feature lleva una
-etiqueta de área (`@login`, `@carrito`, `@checkout`, `@logout`, `@catalogo`) y los defectos conocidos van con `@bug` y su id (`@BUG-001` ... `@BUG-021`).
+etiqueta de área (`@login`, `@carrito`, `@checkout`, `@logout`, `@catalogo`) y los defectos conocidos van con `@bug` y su id (`@BUG-001` ... `@BUG-022`; BUG-020 es visual y no se automatiza).
 
 ## Estado del proyecto
-En desarrollo (sprint del 24 de noviembre al 2 de diciembre). Los features se agregan de forma incremental.
+Sprint del 24 de noviembre al 2 de diciembre. Smoke Test de **35 escenarios** y **29 escenarios `@bug`** que
+documentan los defectos conocidos (22 bugs reportados, 21 automatizados).
 
-| Feature | Estado |
-|---|---|
-| Login | Listo |
+| Feature | Smoke Test | `@bug` |
+|---|---|---|
+| Login (`1login`) | 7 | - |
+| Carrito (`2cart`) | 10 | BUG-002, BUG-006 |
+| Checkout (`3checkout`) | 11 | BUG-001, BUG-003, BUG-004, BUG-022 |
+| Logout (`4logout`) | 2 | BUG-007 |
+| Catálogo y ordenamiento (`5products`) | 5 | BUG-005 |
+| Usuarios especiales (`6usuarios_especiales`) | - | BUG-008 a BUG-019 y BUG-021 (21 escenarios) |
 
 ## Funcionalidades automatizadas
-**Login** (`features/1login.feature`)
-- Login exitoso con usuario estándar.
-- Login con usuario bloqueado.
-- Credenciales inválidas, con `Scenario Outline` de 4 ejemplos .
-- Acceso directo a la página de productos sin iniciar sesión .
+**Login** (`1login.feature`): login exitoso, usuario bloqueado, credenciales inválidas (`Scenario Outline`) y acceso directo a la página de productos sin sesión.
+
+**Carrito** (`2cart.feature`): agregar uno o varios productos, precio de cada producto (`Scenario Outline`), quitar productos y badge del carrito.
+
+**Checkout** (`3checkout.feature`): compra completa, compra de dos productos con totales calculados desde `TestData` (`Scenario Outline`), campos obligatorios, cancelar y volver al inicio.
+
+**Logout** (`4logout.feature`): cerrar sesión y acceso restringido a rutas privadas.
+
+**Catálogo** (`5products.feature`): productos y precios, ordenamiento por nombre y precio (`Scenario Outline`).
+
+**Usuarios especiales** (`6usuarios_especiales.feature`): problem_user, error_user, visual_user y performance_glitch_user; todos son escenarios `@bug`.
 
 ## Acceso al proyecto
 1. Clonar el repositorio.
@@ -53,6 +65,8 @@ En desarrollo (sprint del 24 de noviembre al 2 de diciembre). Los features se ag
 | `bundle exec cucumber -p smoke` | Smoke Test completo con reporte HTML |
 | `bundle exec cucumber -t @login` | Solo un área (por etiqueta) |
 | `bundle exec cucumber -p headless` | Sin abrir la ventana de Chrome |
+| `bundle exec cucumber -p video -t @BUG-001` | Graba un video del bug (requiere ffmpeg) |
+| `grabar_bugs.bat` | Graba un video por cada bug en `..\evidencias_bugs_video` |
 
 4. Revisar los resultados en la consola o en el reporte HTML. Cada escenario guarda una captura de pantalla en
    `reports/screenshots/<feature>/` (nombre, estado y hora) y la adjunta al reporte. Cada feature tiene su carpeta
@@ -75,7 +89,9 @@ features/
     ├── test_data.rb          Datos de prueba
     ├── world_pages.rb        Acceso a los Page Objects desde los pasos
     └── pages/                Page Objects
-reports/                      Reportes generados (los .html no se versionan)
+reports/                      Reportes y capturas generados (no se versionan)
+grabar_bugs.bat               Graba un video por bug (VIDEO=true, requiere ffmpeg)
+patch_*.rb                    Parches opcionales para Windows
 cucumber.yml                  Perfiles de ejecución
 Gemfile                       Dependencias
 ```
