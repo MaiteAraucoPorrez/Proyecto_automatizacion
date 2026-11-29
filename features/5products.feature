@@ -38,4 +38,5 @@ Feature: SauceDemo Product Catalog
   @bug @BUG-005
   Scenario: Every product has a commercial name
     When I view the products page
+    And I scroll down to the last product
     Then the product catalog shows the product "Sauce Labs T-Shirt (Red)"

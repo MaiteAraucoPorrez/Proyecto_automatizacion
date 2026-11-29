@@ -188,7 +188,8 @@ Feature: SauceDemo special users (known bugs)
     And I click the "Login" button
     And I should see the products page
     When I open the side menu
-    Then the About link of the side menu points to the Sauce Labs home page
+    And I click the "About" option of the side menu
+    Then I should be on the Sauce Labs home page
 
     @BUG-014
     Examples:

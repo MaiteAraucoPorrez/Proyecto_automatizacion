@@ -2,6 +2,11 @@ When('I view the products page') do
   expect(inventory_page).to be_displayed
 end
 
+When('I scroll down to the last product') do
+  page.execute_script('window.scrollTo(0, document.body.scrollHeight)')
+  sleep 1 if ENV['VIDEO'] # pausa para que el video muestre el producto
+end
+
 # Generico: sirve para "Add to cart" y "Remove", en el catalogo y en el carrito
 When('I click {string} on the product {string}') do |button, product|
   find('.inventory_item, .cart_item', text: product).click_button(button)
@@ -70,6 +75,7 @@ Then('no error alert was shown') do
   expect(@alert_text).to be_nil, "El navegador mostro un alert: #{@alert_text}"
 end
 
-Then('the About link of the side menu points to the Sauce Labs home page') do
-  expect(inventory_page.about_link_href).to match(%r{\Ahttps://saucelabs\.com/?\z})
+# About debe llevar a la pagina principal de Sauce Labs (con problem_user termina en /error/404)
+Then('I should be on the Sauce Labs home page') do
+  expect(page).to have_current_path(%r{\Ahttps://saucelabs\.com/?\z}, url: true, wait: 8)
 end

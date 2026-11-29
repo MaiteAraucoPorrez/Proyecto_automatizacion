@@ -5,7 +5,6 @@ class InventoryPage < BasePage
   ITEM_PRICE   = '.inventory_item_price'.freeze
   SORT         = '[data-test="product-sort-container"]'.freeze
   MENU_BUTTON  = '#react-burger-menu-btn'.freeze
-  ABOUT_LINK   = '#about_sidebar_link'.freeze
   IMAGE        = '.inventory_item img'.freeze
 
   def displayed?
@@ -56,10 +55,5 @@ class InventoryPage < BasePage
 
   def open_details(product_name)
     find(ITEM, text: product_name).find(ITEM_NAME).click
-  end
-
-  # El menu lateral debe estar abierto para que el enlace sea visible (lo abre el escenario)
-  def about_link_href
-    find(ABOUT_LINK, visible: :all)[:href].to_s
   end
 end
