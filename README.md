@@ -55,7 +55,8 @@ En desarrollo (sprint del 24 de noviembre al 2 de diciembre). Los features se ag
 | `bundle exec cucumber -p headless` | Sin abrir la ventana de Chrome |
 
 4. Revisar los resultados en la consola o en el reporte HTML. Cada escenario guarda una captura de pantalla en
-   `reports/screenshots` (nombre, estado y hora) y la adjunta al reporte.
+   `reports/screenshots/<feature>/` (nombre, estado y hora) y la adjunta al reporte. Cada feature tiene su carpeta
+   (los escenarios `@bug` van en `<feature>_bug`) y solo se limpia cuando ese feature se vuelve a ejecutar.
    El perfil `smoke` genera el reporte en `reports/`
    (por ejemplo, `reports/smoke_report.html`). También se puede generar con:
    `bundle exec cucumber features --format html --out reports/reporte.html`

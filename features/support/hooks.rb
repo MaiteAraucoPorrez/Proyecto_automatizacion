@@ -8,9 +8,14 @@ require 'fileutils'
 # Hooks de EJECUCION completa (no vistos en clase): BeforeAll / AfterAll
 # ---------------------------------------------------------------------------
 BeforeAll do
-  # Cada ejecucion empieza con la carpeta de capturas limpia (evita acumular capturas de corridas anteriores)
+  # Las capturas se guardan en una carpeta por feature (reports/screenshots/<feature>/).
+  # La carpeta de un feature se limpia solo cuando ese feature se vuelve a ejecutar (ver el hook Before),
+  # asi correr un feature no borra las capturas de los demas.
   FileUtils.mkdir_p('reports/screenshots')
-  FileUtils.rm_f(Dir.glob('reports/screenshots/*.{png,html}'))
+  FileUtils.rm_f(Dir.glob('reports/screenshots/*.{png,html}'))   # capturas sueltas de versiones anteriores
+  FileUtils.rm_rf('reports/screenshots/reports')                 # carpeta anidada de versiones anteriores
+  $cleaned_feature_dirs = []
+  $feature_scenario_count = Hash.new(0)
   FileUtils.mkdir_p('reports/evidence')
   FileUtils.rm_f(Dir.glob('reports/evidence/*.png')) if ENV['EVIDENCE'] == 'true'
   $suite_started_at = Time.now
@@ -41,6 +46,17 @@ Before do |scenario|
   @scenario_started_at = Time.now
   @step_number         = 0
   @scenario_slug       = scenario.name.gsub(/[^\w]+/, '_')[0, 50]
+
+  # Carpeta de capturas: una por feature; los escenarios @bug van aparte (<feature>_bug)
+  # para que correr -p bug no borre las capturas del Smoke Test del mismo feature.
+  @feature_dir = File.basename(scenario.location.file, '.feature')
+  @feature_dir += '_bug' if scenario.source_tag_names.include?('@bug')
+  @screenshots_dir = File.expand_path(File.join('reports', 'screenshots', @feature_dir))
+  unless $cleaned_feature_dirs.include?(@feature_dir)
+    FileUtils.rm_rf(@screenshots_dir)
+    $cleaned_feature_dirs << @feature_dir
+  end
+  FileUtils.mkdir_p(@screenshots_dir)
 end
 
 # After corre SIEMPRE, aunque el escenario falle o se omita.
@@ -54,8 +70,11 @@ After do |scenario|
   $scenario_results[estado] += 1
 
   begin
-    nombre = format('%03d_%s_%s_%s.png', $scenario_count, @scenario_slug, estado, Time.now.strftime('%H%M%S'))
-    ruta   = File.join('reports', 'screenshots', nombre)
+    $feature_scenario_count[@feature_dir] += 1
+    nombre = format('%03d_%s_%s_%s.png', $feature_scenario_count[@feature_dir], @scenario_slug, estado, Time.now.strftime('%H%M%S'))
+    # Ruta absoluta: con una ruta relativa Capybara la une a Capybara.save_path y la captura
+    # terminaba en reports/screenshots/reports/screenshots (y la limpieza del inicio no la encontraba).
+    ruta   = File.join(@screenshots_dir, nombre)
     page.save_screenshot(ruta)
     attach(ruta, 'image/png') # aparece dentro del reporte HTML
   rescue StandardError => e
@@ -81,7 +100,7 @@ AfterStep do
   next unless ENV['EVIDENCE'] == 'true'
 
   begin
-    page.save_screenshot("reports/evidence/#{@scenario_slug}_paso#{format('%02d', @step_number)}.png")
+    page.save_screenshot(File.expand_path("reports/evidence/#{@scenario_slug}_paso#{format('%02d', @step_number)}.png"))
   rescue StandardError => e
     warn "No se pudo guardar la evidencia: #{e.message}"
   end
