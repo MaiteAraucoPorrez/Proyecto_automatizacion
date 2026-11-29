@@ -86,3 +86,95 @@ AfterStep do
     warn "No se pudo guardar la evidencia: #{e.message}"
   end
 end
+
+# ===========================================================================
+# VIDEO de la automatizacion (opcional, solo si VIDEO=true; perfil: -p video)
+# Graba la pantalla con ffmpeg mientras corre cada escenario y muestra abajo, en el
+# navegador, el paso que se esta ejecutando. Un video por escenario: BUG-013_01_nombre.mp4
+# Requisitos (Windows): ffmpeg instalado (winget install Gyan.FFmpeg). Si falta, la corrida
+# sigue normal y solo avisa que no se pudo grabar. Carpeta de salida: VIDEO_DIR
+# (por defecto ../evidencias_bugs_video, es decir, junto a la carpeta del proyecto).
+# ===========================================================================
+module VideoRecorder
+  def self.enabled?
+    ENV['VIDEO'] == 'true'
+  end
+
+  def self.start(path)
+    FileUtils.mkdir_p(File.dirname(path))
+    cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'gdigrab', '-framerate', '15', '-i', 'desktop',
+           '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'ultrafast',
+           '-pix_fmt', 'yuv420p', path]
+    @io = IO.popen(cmd, 'w')
+    sleep 1.5 # deja que ffmpeg empiece a grabar antes del primer paso
+  rescue StandardError => e
+    @io = nil
+    warn "No se pudo iniciar la grabacion (instala ffmpeg: winget install Gyan.FFmpeg): #{e.message}"
+  end
+
+  # ffmpeg termina limpio (y el .mp4 queda valido) cuando recibe la letra q
+  def self.stop
+    return unless @io
+
+    begin
+      @io.write('q')
+      @io.flush
+    rescue StandardError
+      nil
+    end
+    begin
+      @io.close
+    rescue StandardError
+      nil
+    end
+    @io = nil
+  end
+end
+
+STEP_BANNER_JS = <<~JS.freeze
+  var d = document.getElementById('__step_banner');
+  if (!d) {
+    d = document.createElement('div');
+    d.id = '__step_banner';
+    d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;padding:10px 14px;' +
+                      'font:bold 15px monospace;z-index:2147483647;';
+    document.body.appendChild(d);
+  }
+  d.textContent = arguments[0];
+JS
+
+# Se define al final: asi corre despues de maximizar Chrome y de preparar el escenario
+Before do |scenario|
+  next unless VideoRecorder.enabled?
+
+  bug = scenario.source_tag_names.find { |t| t.match?(/\A@BUG-\d+\z/) }.to_s.delete('@')
+  bug = 'SIN_BUG' if bug.empty?
+  $video_seq ||= Hash.new(0)
+  $video_seq[bug] += 1
+  @video_label = "#{bug} | #{scenario.name}"
+  dir = File.expand_path(ENV['VIDEO_DIR'] || '../evidencias_bugs_video')
+  VideoRecorder.start(File.join(dir, format('%s_%02d_%s.mp4', bug, $video_seq[bug], @scenario_slug)))
+end
+
+# After corre en orden inverso: este se define despues del After principal, asi que se ejecuta ANTES
+# de cerrar el navegador y la grabacion alcanza a mostrar el resultado final.
+After do
+  next unless VideoRecorder.enabled?
+
+  sleep 2
+  VideoRecorder.stop
+end
+
+# Con VIDEO=true: muestra el paso actual en la pagina y espera un momento para que se entienda en el video
+AfterStep do |*args|
+  next unless VideoRecorder.enabled?
+
+  step = args.last
+  text = step.respond_to?(:text) ? step.text : ''
+  begin
+    page.execute_script(STEP_BANNER_JS, "#{@video_label}  >>  #{text}")
+  rescue StandardError
+    nil # por ejemplo, si hay un alert abierto
+  end
+  sleep 0.8
+end

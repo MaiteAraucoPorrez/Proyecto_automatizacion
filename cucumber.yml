@@ -5,6 +5,7 @@
 #   (sin perfil)   -> todos los escenarios menos el bug conocido (@bug)
 #   -p smoke       -> Smoke Test completo + reporte en reports/smoke_report.html
 #   -p bug         -> solo los bugs conocidos @bug (fallan a proposito; uno solo: -p bug -t @BUG-013) -> reports/bug_report.html
+#   -p video       -> graba un video por escenario @bug (ver grabar_bugs.bat; requiere ffmpeg)
 #   -p headless    -> Smoke Test sin abrir ventana de Chrome
 #   -p evidence    -> Smoke Test con captura despues de cada paso en reports/evidence
 default: --tags 'not @bug'
@@ -12,3 +13,4 @@ smoke: --tags 'not @bug' --format pretty --format html --out reports/smoke_repor
 bug: --tags '@bug' --format pretty --format html --out reports/bug_report.html --publish-quiet
 headless: HEADLESS=true --tags 'not @bug' --format pretty --format html --out reports/smoke_report.html --publish-quiet
 evidence: EVIDENCE=true --tags 'not @bug' --format pretty --format html --out reports/evidence_report.html --publish-quiet
+video: VIDEO=true --tags '@bug' --format pretty
