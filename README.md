@@ -19,6 +19,9 @@ Framework de pruebas automatizadas con enfoque **BDD** para ejecutar un **Smoke 
 [SauceDemo](https://www.saucedemo.com/), una tienda en línea de ejemplo. Los escenarios se escriben en
 Gherkin y se automatizan con Cucumber, Capybara y Selenium (Chrome), usando el patrón Page Object.
 
+Los escenarios siguen el **estilo imperativo**: cada paso describe una acción concreta sobre la interfaz
+(escribir en un campo, hacer clic en un botón) y se reutilizan unos pocos pasos genéricos.
+
 Todos los escenarios forman el **Smoke Test**: cubren el flujo crítico de compra del sitio. Cada feature lleva una
 etiqueta de área (`@login`, `@carrito`, `@checkout`, `@logout`, `@catalogo`) y los defectos conocidos van con `@bug` y su id (`@BUG-001` ... `@BUG-021`).
 

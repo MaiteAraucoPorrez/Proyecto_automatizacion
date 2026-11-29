@@ -6,17 +6,23 @@ Feature: SauceDemo Login
 
   Scenario: Login successfully with a standard user
     Given I am on the SauceDemo login page
-    When I log in with user "standard_user" and password "secret_sauce"
+    When I type "standard_user" in the "Username" field
+    And I type "secret_sauce" in the "Password" field
+    And I click the "Login" button
     Then I should see the products page
 
   Scenario: Login with a locked out user
     Given I am on the SauceDemo login page
-    When I log in with user "locked_out_user" and password "secret_sauce"
+    When I type "locked_out_user" in the "Username" field
+    And I type "secret_sauce" in the "Password" field
+    And I click the "Login" button
     Then I should see the error "Epic sadface: Sorry, this user has been locked out."
 
   Scenario Outline: Login with invalid credentials
     Given I am on the SauceDemo login page
-    When I log in with user "<user>" and password "<password>"
+    When I type "<user>" in the "Username" field
+    And I type "<password>" in the "Password" field
+    And I click the "Login" button
     Then I should see the error "<error>"
 
     Examples:

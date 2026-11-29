@@ -1,22 +1,3 @@
-When('I add the product {string} to the cart') do |product|
-  inventory_page.add_to_cart(product)
-  selected_products << product
-end
-
-# Varios productos separados por ";"
-When('I add the products {string} to the cart') do |products|
-  products.split(';').map(&:strip).each do |product|
-    inventory_page.add_to_cart(product)
-    selected_products << product
-  end
-end
-
-# Sirve tanto en la pagina de productos como en el carrito
-When('I remove the product {string} from the cart') do |product|
-  find('.inventory_item, .cart_item', text: product).click_button('Remove')
-  selected_products.delete(product)
-end
-
 Then('the cart badge shows {int} item(s)') do |count|
   expect(inventory_page.cart_count).to eq(count)
 end

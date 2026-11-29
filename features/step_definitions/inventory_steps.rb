@@ -2,6 +2,25 @@ When('I view the products page') do
   expect(inventory_page).to be_displayed
 end
 
+# Generico: sirve para "Add to cart" y "Remove", en el catalogo y en el carrito
+When('I click {string} on the product {string}') do |button, product|
+  find('.inventory_item, .cart_item', text: product).click_button(button)
+  selected_products << product if button == 'Add to cart'
+  selected_products.delete(product) if button == 'Remove'
+end
+
+When('I select {string} in the sort dropdown') do |option|
+  inventory_page.sort_by(option)
+end
+
+When('I select {string} in the sort dropdown accepting any browser alert') do |option|
+  @alert_text = inventory_page.sort_by_capturing_alert(option)
+end
+
+When('I click on the name of the product {string}') do |product|
+  inventory_page.open_details(product)
+end
+
 # Itera la tabla fila por fila y compara cada producto con lo mostrado en la UI
 Then('I should see the following products with their prices:') do |table|
   shown = inventory_page.products
@@ -18,10 +37,6 @@ Then('the product prices match the prices defined for testing') do
   end
 end
 
-When('I sort the products by {string}') do |option|
-  inventory_page.sort_by(option)
-end
-
 # Valida el orden segun el criterio elegido. Si ordena por precio se comparan los
 # precios (los productos con igual precio pueden salir en cualquier orden).
 Then('the products are sorted by {string}') do |option|
@@ -30,10 +45,6 @@ Then('the products are sorted by {string}') do |option|
   else
     expect(inventory_page.product_prices).to eq(TestData.sorted_prices(option))
   end
-end
-
-When('I reset the app state from the side menu') do
-  inventory_page.reset_app_state
 end
 
 Then('the product {string} shows the {string} button') do |product, button|
@@ -50,17 +61,9 @@ Then('no product shows the error image') do
   expect(broken.size).to eq(0), "#{broken.size} producto(s) muestran la imagen de error sl-404"
 end
 
-When('I open the details of the product {string}') do |product|
-  inventory_page.open_details(product)
-end
-
 Then('the product details show {string} with the price {string}') do |name, price|
   expect(find('[data-test="inventory-item-name"]').text).to eq(name)
   expect(find('[data-test="inventory-item-price"]').text).to eq(price)
-end
-
-When('I sort the products by {string} accepting any browser alert') do |option|
-  @alert_text = inventory_page.sort_by_capturing_alert(option)
 end
 
 Then('no error alert was shown') do

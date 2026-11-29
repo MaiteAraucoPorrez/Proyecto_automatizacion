@@ -5,7 +5,11 @@ Feature: SauceDemo Product Catalog
   I want to see the products with their prices and sort them
 
   Background:
-    Given I am logged in as a standard user
+    Given I am on the SauceDemo login page
+    And I type "standard_user" in the "Username" field
+    And I type "secret_sauce" in the "Password" field
+    And I click the "Login" button
+    And I should see the products page
 
   Scenario: View the product catalog
     When I view the products page
@@ -20,7 +24,7 @@ Feature: SauceDemo Product Catalog
     And the product prices match the prices defined for testing
 
   Scenario Outline: Sort the products
-    When I sort the products by "<option>"
+    When I select "<option>" in the sort dropdown
     Then the products are sorted by "<option>"
 
     Examples:

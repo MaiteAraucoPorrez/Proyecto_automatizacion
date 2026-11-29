@@ -5,17 +5,11 @@ class InventoryPage < BasePage
   ITEM_PRICE   = '.inventory_item_price'.freeze
   SORT         = '[data-test="product-sort-container"]'.freeze
   MENU_BUTTON  = '#react-burger-menu-btn'.freeze
-  LOGOUT_LINK  = '#logout_sidebar_link'.freeze
-  RESET_LINK   = '#reset_sidebar_link'.freeze
   ABOUT_LINK   = '#about_sidebar_link'.freeze
   IMAGE        = '.inventory_item img'.freeze
 
   def displayed?
     has_css?(TITLE, text: 'Products')
-  end
-
-  def add_to_cart(product_name)
-    find(ITEM, text: product_name).click_button('Add to cart')
   end
 
   # Hash { "Nombre" => "$precio" } con lo que muestra la UI
@@ -38,23 +32,22 @@ class InventoryPage < BasePage
     find(SORT).select(option_text)
   end
 
-  def logout
-    find(MENU_BUTTON).click
-    find(LOGOUT_LINK).click
+  # Selecciona el orden y, si el navegador muestra un alert, lo acepta y devuelve su texto (nil si no hubo)
+  def sort_by_capturing_alert(option_text)
+    page.accept_alert(wait: 3) { sort_by(option_text) }
+  rescue Capybara::ModalNotFound
+    nil
   end
 
   def open_menu
     find(MENU_BUTTON).click
   end
 
-  def reset_app_state
-    open_menu
-    find(RESET_LINK).click
-  end
-
-  # Texto del boton que muestra un producto ("Add to cart" o "Remove")
+  # XPath: busca la tarjeta del producto por su nombre y revisa el texto de su boton ("Add to cart" o "Remove")
   def product_shows_button?(product_name, button)
-    find(ITEM, text: product_name).has_button?(button)
+    has_xpath?("//div[contains(concat(' ',normalize-space(@class),' '),' inventory_item ')]" \
+               "[.//div[contains(@class,'inventory_item_name')][normalize-space()='#{product_name}']]" \
+               "//button[normalize-space()='#{button}']")
   end
 
   def image_sources
@@ -65,15 +58,8 @@ class InventoryPage < BasePage
     find(ITEM, text: product_name).find(ITEM_NAME).click
   end
 
-  # Selecciona el orden y, si el navegador muestra un alert, lo acepta y devuelve su texto (nil si no hubo)
-  def sort_by_capturing_alert(option_text)
-    page.accept_alert(wait: 3) { sort_by(option_text) }
-  rescue Capybara::ModalNotFound
-    nil
-  end
-
+  # El menu lateral debe estar abierto para que el enlace sea visible (lo abre el escenario)
   def about_link_href
-    open_menu
     find(ABOUT_LINK, visible: :all)[:href].to_s
   end
 end

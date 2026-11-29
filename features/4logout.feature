@@ -5,21 +5,29 @@ Feature: SauceDemo Logout
   I want to log out of the application
 
   Background:
-    Given I am logged in as a standard user
+    Given I am on the SauceDemo login page
+    And I type "standard_user" in the "Username" field
+    And I type "secret_sauce" in the "Password" field
+    And I click the "Login" button
+    And I should see the products page
 
   Scenario: Logout from the products page
-    When I log out
+    When I open the side menu
+    And I click the "Logout" option of the side menu
     Then I should be back on the login page
 
   Scenario: Products page cannot be accessed after logging out
-    When I log out
-    And I open the page "/inventory.html" directly
+    Given I open the side menu
+    And I click the "Logout" option of the side menu
+    When I open the page "/inventory.html" directly
     Then the error message contains "when you are logged in"
 
   # BUG-007: cerrar sesion en una pestana no afecta a la otra pestana abierta
   @bug @BUG-007
   Scenario: Logging out in one tab ends the session in the other open tab
     Given I have a second browser tab open with the same session
-    When I log out from the second tab
-    And I go back to the first tab
+    When I switch to the second tab
+    And I open the side menu
+    And I click the "Logout" option of the side menu
+    And I switch to the first tab
     Then I should be back on the login page
