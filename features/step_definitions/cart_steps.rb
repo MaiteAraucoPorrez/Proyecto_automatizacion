@@ -35,3 +35,8 @@ Then('the cart shows the product {string} with the price defined for it') do |pr
   expect(cart_page).to be_displayed
   expect(cart_page.product_price(product)).to eq("$#{TestData::PRODUCTS.fetch(product)}")
 end
+
+Then('the quantity of the product {string} in the cart can be edited') do |product|
+  expect(cart_page).to be_displayed
+  expect(cart_page.quantity_editable?(product)).to be(true)
+end

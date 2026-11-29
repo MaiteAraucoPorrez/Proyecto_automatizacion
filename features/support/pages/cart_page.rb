@@ -20,4 +20,9 @@ class CartPage < BasePage
   def checkout
     find(CHECKOUT).click
   end
+
+  # La cantidad es editable cuando se muestra como campo de texto/numero y no como texto fijo
+  def quantity_editable?(name)
+    find(ITEM, text: name).has_css?('input')
+  end
 end

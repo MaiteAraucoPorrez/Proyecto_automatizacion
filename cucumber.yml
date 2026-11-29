@@ -4,7 +4,7 @@
 #
 #   (sin perfil)   -> todos los escenarios menos el bug conocido (@bug)
 #   -p smoke       -> Smoke Test completo + reporte en reports/smoke_report.html
-#   -p bug         -> solo el bug conocido (falla a proposito) -> reports/bug_report.html
+#   -p bug         -> solo los bugs conocidos @bug (fallan a proposito; uno solo: -p bug -t @BUG-013) -> reports/bug_report.html
 #   -p headless    -> Smoke Test sin abrir ventana de Chrome
 #   -p evidence    -> Smoke Test con captura despues de cada paso en reports/evidence
 default: --tags 'not @bug'

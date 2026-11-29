@@ -49,3 +49,18 @@ Feature: SauceDemo Shopping Cart
     Given I add the product "Sauce Labs Onesie" to the cart
     When I remove the product "Sauce Labs Onesie" from the cart
     Then the cart badge is not displayed
+
+  # BUG-002: Reset App State vacia el contador pero los botones siguen en "Remove"
+  @bug @BUG-002
+  Scenario: Reset App State leaves the products page as a clean store
+    Given I add the product "Sauce Labs Backpack" to the cart
+    When I reset the app state from the side menu
+    Then the cart badge is not displayed
+    And the product "Sauce Labs Backpack" shows the "Add to cart" button
+
+  # BUG-006: la cantidad (QTY) del carrito es texto fijo en 1
+  @bug @BUG-006
+  Scenario: Quantity of a product can be modified in the cart
+    Given I add the product "Sauce Labs Backpack" to the cart
+    When I open the cart
+    Then the quantity of the product "Sauce Labs Backpack" in the cart can be edited

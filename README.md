@@ -20,7 +20,7 @@ Framework de pruebas automatizadas con enfoque **BDD** para ejecutar un **Smoke 
 Gherkin y se automatizan con Cucumber, Capybara y Selenium (Chrome), usando el patrón Page Object.
 
 Todos los escenarios forman el **Smoke Test**: cubren el flujo crítico de compra del sitio. Cada feature lleva una
-etiqueta de área (`@login`, `@carrito`, `@checkout`, `@logout`, `@catalogo`) y el defecto conocido va con `@bug`.
+etiqueta de área (`@login`, `@carrito`, `@checkout`, `@logout`, `@catalogo`) y los defectos conocidos van con `@bug` y su id (`@BUG-001` ... `@BUG-021`).
 
 ## Estado del proyecto
 En desarrollo (sprint del 24 de noviembre al 2 de diciembre). Los features se agregan de forma incremental.
@@ -44,6 +44,8 @@ En desarrollo (sprint del 24 de noviembre al 2 de diciembre). Los features se ag
 | Comando | Qué hace |
 |---|---|
 | `bundle exec cucumber` | Todo el Smoke Test (excluye `@bug`) |
+| `bundle exec cucumber -p bug` | Solo los bugs conocidos (fallan a propósito mientras el bug exista) |
+| `bundle exec cucumber -p bug -t @BUG-013` | Un bug en particular |
 | `bundle exec cucumber features/1login.feature` | Un solo feature |
 | `bundle exec cucumber -p smoke` | Smoke Test completo con reporte HTML |
 | `bundle exec cucumber -t @login` | Solo un área (por etiqueta) |
