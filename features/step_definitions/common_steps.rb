@@ -49,11 +49,6 @@ Then('the {string} field contains {string}') do |field, value|
   expect(find_field(field).value).to eq(value)
 end
 
-Given('I am logged out') do
-  inventory_page.open_menu
-  click_link 'Logout', exact: true
-end
-
 # ---- Then: lo que ve el usuario ----
 Then('I should see {int} products with their name and price') do |count|
   expect(inventory_page.product_names.size).to eq(count)
@@ -73,20 +68,6 @@ end
 
 Then('no products are displayed') do
   expect(page).to have_no_css(InventoryPage::ITEM)
-end
-
-# Given declarativos de sesion
-Given('I am logged in as {string}') do |user|
-  login_page.load
-  fill_in 'Username', with: user
-  fill_in 'Password', with: 'secret_sauce'
-  click_button 'Login', exact: true
-  expect(inventory_page).to be_displayed
-end
-
-Given('I have typed the credentials of {string}') do |user|
-  fill_in 'Username', with: user
-  fill_in 'Password', with: 'secret_sauce'
 end
 
 Given('my cart is empty') do

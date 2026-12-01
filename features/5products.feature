@@ -5,7 +5,11 @@ Feature: SauceDemo Product Catalog
   I want to see the products with their prices and sort them
 
   Background:
-    Given I am logged in as "standard_user"
+    Given I am on the SauceDemo login page
+    And I type "standard_user" in the "Username" field
+    And I type "secret_sauce" in the "Password" field
+    And I click the "Login" button
+    And I should see the products page
 
   Scenario: View the product catalog
     When I view the products page

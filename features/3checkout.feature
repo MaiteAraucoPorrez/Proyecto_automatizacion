@@ -5,20 +5,29 @@ Feature: SauceDemo Checkout
   I want to complete the purchase with the correct totals
 
   Background:
-    Given I am logged in as "standard_user"
+    Given I am on the SauceDemo login page
+    And I type "standard_user" in the "Username" field
+    And I type "secret_sauce" in the "Password" field
+    And I click the "Login" button
+    And I should see the products page
 
   Scenario: Complete a purchase successfully
-    Given the product "Sauce Labs Backpack" is in my cart
-    And I am on the checkout information page
-    And I have completed my checkout information
-    When I click the "Finish" button
+    Given I click "Add to cart" on the product "Sauce Labs Backpack"
+    And I click the shopping cart icon
+    And I click the "Checkout" button
+    When I type "Pepito" in the "First Name" field
+    And I type "Perez" in the "Last Name" field
+    And I type "0591" in the "Zip/Postal Code" field
+    And I click the "Continue" button
+    And I click the "Finish" button
     Then I should see the confirmation message "Thank you for your order!"
     And the cart badge is not displayed
 
   Scenario Outline: The order summary validates item total, tax and total of two products
-    Given the product "<product1>" is in my cart
-    And the product "<product2>" is in my cart
-    And I am on the checkout information page
+    Given I click "Add to cart" on the product "<product1>"
+    And I click "Add to cart" on the product "<product2>"
+    And I click the shopping cart icon
+    And I click the "Checkout" button
     When I type "Pepito" in the "First Name" field
     And I type "Perez" in the "Last Name" field
     And I type "0591" in the "Zip/Postal Code" field
@@ -32,8 +41,9 @@ Feature: SauceDemo Checkout
       | Sauce Labs Bolt T-Shirt  | Test.allTheThings() T-Shirt (Red) |
 
   Scenario Outline: Checkout requires first name, last name and postal code
-    Given the product "Sauce Labs Backpack" is in my cart
-    And I am on the checkout information page
+    Given I click "Add to cart" on the product "Sauce Labs Backpack"
+    And I click the shopping cart icon
+    And I click the "Checkout" button
     When I type "<first>" in the "First Name" field
     And I type "<last>" in the "Last Name" field
     And I type "<zip>" in the "Zip/Postal Code" field
@@ -49,25 +59,35 @@ Feature: SauceDemo Checkout
       |        |       |      | Error: First Name is required  |
 
   Scenario: Cancel the checkout and keep the products in the cart
-    Given the product "Sauce Labs Backpack" is in my cart
-    And I am on the checkout information page
+    Given I click "Add to cart" on the product "Sauce Labs Backpack"
+    And I click the shopping cart icon
+    And I click the "Checkout" button
     When I click the "Cancel" button
     Then I should be on the cart page
     And the cart contains the following products:
       | Sauce Labs Backpack |
 
   Scenario: Cancel the order from the overview and keep the cart
-    Given the product "Sauce Labs Backpack" is in my cart
-    And I am on the checkout information page
-    And I have completed my checkout information
+    Given I click "Add to cart" on the product "Sauce Labs Backpack"
+    And I click the shopping cart icon
+    And I click the "Checkout" button
+    And I type "Pepito" in the "First Name" field
+    And I type "Perez" in the "Last Name" field
+    And I type "0591" in the "Zip/Postal Code" field
+    And I click the "Continue" button
     When I click the "Cancel" button
     Then I should see the products page
     And the cart badge shows 1 item
 
   Scenario: Go back to the products page after finishing the purchase
-    Given the product "Sauce Labs Backpack" is in my cart
-    And I am on the checkout information page
-    And I have finished my purchase
+    Given I click "Add to cart" on the product "Sauce Labs Backpack"
+    And I click the shopping cart icon
+    And I click the "Checkout" button
+    And I type "Pepito" in the "First Name" field
+    And I type "Perez" in the "Last Name" field
+    And I type "0591" in the "Zip/Postal Code" field
+    And I click the "Continue" button
+    And I click the "Finish" button
     When I click the "Back Home" button
     Then I should see the products page
     And the cart badge is not displayed
@@ -92,9 +112,10 @@ Feature: SauceDemo Checkout
   # Con TestData el esperado es $57.98; lo mismo pasa con Fleece Jacket + Bike Light ($59.98).
   @bug @BUG-022
   Scenario: Item total is displayed with two decimals
-    Given the product "Sauce Labs Fleece Jacket" is in my cart
-    And the product "Sauce Labs Onesie" is in my cart
-    And I am on the checkout information page
+    Given I click "Add to cart" on the product "Sauce Labs Fleece Jacket"
+    And I click "Add to cart" on the product "Sauce Labs Onesie"
+    And I click the shopping cart icon
+    And I click the "Checkout" button
     When I type "Pepito" in the "First Name" field
     And I type "Perez" in the "Last Name" field
     And I type "0591" in the "Zip/Postal Code" field
@@ -105,8 +126,9 @@ Feature: SauceDemo Checkout
   # (se escribe como Scenario y no como Outline porque Gherkin recorta los espacios de las celdas de una tabla)
   @bug @BUG-003
   Scenario: Checkout rejects fields that contain only blank spaces
-    Given the product "Sauce Labs Backpack" is in my cart
-    And I am on the checkout information page
+    Given I click "Add to cart" on the product "Sauce Labs Backpack"
+    And I click the shopping cart icon
+    And I click the "Checkout" button
     When I type "   " in the "First Name" field
     And I type "   " in the "Last Name" field
     And I type "   " in the "Zip/Postal Code" field
@@ -117,8 +139,9 @@ Feature: SauceDemo Checkout
   # BUG-004: el formulario no valida el formato de los datos del comprador
   @bug @BUG-004
   Scenario Outline: Checkout validates the format of the buyer information
-    Given the product "Sauce Labs Backpack" is in my cart
-    And I am on the checkout information page
+    Given I click "Add to cart" on the product "Sauce Labs Backpack"
+    And I click the shopping cart icon
+    And I click the "Checkout" button
     When I type "<first>" in the "First Name" field
     And I type "<last>" in the "Last Name" field
     And I type "<zip>" in the "Zip/Postal Code" field

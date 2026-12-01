@@ -19,12 +19,13 @@ Framework de pruebas automatizadas con enfoque **BDD** para ejecutar un **Smoke 
 [SauceDemo](https://www.saucedemo.com/), una tienda en línea de ejemplo. Los escenarios se escriben en
 Gherkin y se automatizan con Cucumber, Capybara y Selenium (Chrome), usando el patrón Page Object.
 
-Los escenarios siguen siempre **Given-When-Then**:
-- **Given**: estado inicial (por ejemplo, `the product "X" is in my cart`). No lleva acciones de interfaz.
-- **When**: las acciones del usuario, en estilo imperativo (escribir en un campo, hacer clic en un botón), con pasos genéricos reutilizables.
+Los escenarios siguen **Given-When-Then** (con `And` para ampliar cada parte) y el estilo imperativo:
+- **Given**: el contexto previo al comportamiento que se prueba (abrir el login, agregar un producto al carrito).
+- **When**: la acción del usuario, paso a paso (escribir en un campo, hacer clic en un botón), con pasos genéricos reutilizables.
 - **Then**: lo que el usuario ve y el estado completo en que queda (mensaje, pantalla actual, botones, contador del carrito), no solo un mensaje.
 
-Cada escenario tiene un solo When-Then. El `Background` de cada feature es una línea: `Given I am logged in as "standard_user"`.
+Cada escenario crea su contexto, ejecuta una sola cosa (un When-Then) y es independiente de los demás. El `Background`
+de cada feature agrupa el login común en pasos explícitos (Given y And).
 
 Todos los escenarios forman el **Smoke Test**: cubren el flujo crítico de compra del sitio. Cada feature lleva una
 etiqueta de área (`@login`, `@carrito`, `@checkout`, `@logout`, `@catalogo`) y los defectos conocidos van con `@bug` y su id (`@BUG-001` ... `@BUG-022`; BUG-020 es visual y no se automatiza).
