@@ -5,22 +5,21 @@ Feature: SauceDemo Logout
   I want to log out of the application
 
   Background:
-    Given I am on the SauceDemo login page
-    And I type "standard_user" in the "Username" field
-    And I type "secret_sauce" in the "Password" field
-    And I click the "Login" button
-    And I should see the products page
+    Given I am logged in as "standard_user"
 
   Scenario: Logout from the products page
     When I open the side menu
     And I click the "Logout" option of the side menu
     Then I should be back on the login page
+    And the "Username" field contains ""
+    And the "Password" field contains ""
 
   Scenario: Products page cannot be accessed after logging out
-    Given I open the side menu
-    And I click the "Logout" option of the side menu
+    Given I am logged out
     When I open the page "/inventory.html" directly
     Then the error message contains "when you are logged in"
+    And I should still be on the login page
+    And no products are displayed
 
   # BUG-007: cerrar sesion en una pestana no afecta a la otra pestana abierta
   @bug @BUG-007

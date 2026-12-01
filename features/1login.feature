@@ -10,6 +10,8 @@ Feature: SauceDemo Login
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
     Then I should see the products page
+    And I should see 6 products with their name and price
+    And I should see the shopping cart and the side menu
 
   Scenario: Login with a locked out user
     Given I am on the SauceDemo login page
@@ -17,6 +19,8 @@ Feature: SauceDemo Login
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
     Then I should see the error "Epic sadface: Sorry, this user has been locked out."
+    And I should still be on the login page
+    And no products are displayed
 
   Scenario Outline: Login with invalid credentials
     Given I am on the SauceDemo login page
@@ -24,6 +28,7 @@ Feature: SauceDemo Login
     And I type "<password>" in the "Password" field
     And I click the "Login" button
     Then I should see the error "<error>"
+    And I should still be on the login page
 
     Examples:
       | user          | password     | error                                                                     |
@@ -36,3 +41,5 @@ Feature: SauceDemo Login
     Given I am on the SauceDemo login page
     When I open the page "/inventory.html" directly
     Then the error message contains "when you are logged in"
+    And I should still be on the login page
+    And no products are displayed

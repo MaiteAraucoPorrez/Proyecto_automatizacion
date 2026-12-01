@@ -26,3 +26,38 @@ end
 Then('the order is not confirmed') do
   expect(checkout_page.order_confirmed?).to be(false)
 end
+
+# ---- Given declarativos: dejan el sistema en un estado inicial (G-W-T) ----
+Given('the product {string} is in my cart') do |product|
+  find('.inventory_item', text: product).click_button('Add to cart')
+  selected_products << product
+end
+
+Given('I am on the cart page') do
+  inventory_page.open_cart
+  expect(page).to have_current_path('/cart.html')
+end
+
+Given('I am on the checkout information page') do
+  inventory_page.open_cart
+  click_button 'Checkout', exact: true
+end
+
+Given('I have completed my checkout information') do
+  fill_in 'First Name', with: 'Pepito'
+  fill_in 'Last Name', with: 'Perez'
+  fill_in 'Zip/Postal Code', with: '0591'
+  click_button 'Continue', exact: true
+end
+
+Given('I have finished my purchase') do
+  fill_in 'First Name', with: 'Pepito'
+  fill_in 'Last Name', with: 'Perez'
+  fill_in 'Zip/Postal Code', with: '0591'
+  click_button 'Continue', exact: true
+  click_button 'Finish', exact: true
+end
+
+Then('I should still be on the checkout information page') do
+  expect(checkout_page).to be_displayed('Checkout: Your Information')
+end
