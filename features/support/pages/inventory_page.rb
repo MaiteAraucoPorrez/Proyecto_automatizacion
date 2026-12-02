@@ -56,4 +56,24 @@ class InventoryPage < BasePage
   def open_details(product_name)
     find(ITEM, text: product_name).find(ITEM_NAME).click
   end
+
+  # Nombres de producto tal como los ve el usuario en pantalla (texto visible). No depende de las clases
+  # del catalogo, asi sirve tambien en vistas como Dynamic Catalog > Lazy Load.
+  def listed_product_names
+    visible_text = page.evaluate_script('document.body.innerText').to_s
+    visible_text.split("\n").map(&:strip).select { |line| line.match?(/\A(Sauce Labs|Test\.allTheThings)/) }
+  end
+
+  # XPath por texto: el menu lateral de Dynamic Catalog se despliega al hacer clic en su titulo
+  def expand_menu_section(text)
+    find(:xpath, menu_text_xpath(text), match: :first).click
+  end
+
+  def click_menu_item(text)
+    find(:xpath, menu_text_xpath(text), match: :first).click
+  end
+
+  def menu_text_xpath(text)
+    "//*[self::a or self::button or self::li or self::span or self::div][normalize-space(text())='#{text}']"
+  end
 end

@@ -79,3 +79,27 @@ end
 Then('I should be on the Sauce Labs home page') do
   expect(page).to have_current_path(%r{\Ahttps://saucelabs\.com/?\z}, url: true, wait: 8)
 end
+
+# ---- Dynamic Catalog > Lazy Load (BUG-023) ----
+When('I expand the {string} section of the side menu') do |section|
+  inventory_page.expand_menu_section(section)
+end
+
+When('I click {string} in the side menu') do |option|
+  inventory_page.click_menu_item(option)
+end
+
+When('I scroll down {int} times') do |times|
+  times.times do
+    page.execute_script('window.scrollTo(0, document.body.scrollHeight)')
+    sleep 1 # da tiempo a que la carga diferida agregue productos
+  end
+end
+
+Then('no product is shown more than once') do
+  names = inventory_page.listed_product_names
+  # Si no se ve ningun producto, la verificacion no tiene sentido: falla en vez de pasar en vacio
+  expect(names).not_to be_empty, 'No se encontro ningun producto en la lista (revisar los selectores de la vista)'
+  repeated = names.group_by { |name| name }.select { |_, list| list.size > 1 }.map { |name, list| "#{name} (x#{list.size})" }
+  expect(repeated).to be_empty, "Productos repetidos en la lista: #{repeated.join(', ')}"
+end

@@ -28,11 +28,11 @@ Cada escenario crea su contexto, ejecuta una sola cosa (un When-Then) y es indep
 de cada feature agrupa el login común en pasos explícitos (Given y And).
 
 Todos los escenarios forman el **Smoke Test**: cubren el flujo crítico de compra del sitio. Cada feature lleva una
-etiqueta de área (`@login`, `@carrito`, `@checkout`, `@logout`, `@catalogo`) y los defectos conocidos van con `@bug` y su id (`@BUG-001` ... `@BUG-022`; BUG-020 es visual y no se automatiza).
+etiqueta de área (`@login`, `@carrito`, `@checkout`, `@logout`, `@catalogo`) y los defectos conocidos van con `@bug` y su id (`@BUG-001` ... `@BUG-023`; BUG-020 es visual y no se automatiza).
 
 ## Estado del proyecto
-Sprint del 24 de noviembre al 2 de diciembre. Smoke Test de **35 escenarios** y **29 escenarios `@bug`** que
-documentan los defectos conocidos (22 bugs reportados, 21 automatizados).
+Sprint del 24 de noviembre al 2 de diciembre. Smoke Test de **35 escenarios** y **30 escenarios `@bug`** que
+documentan los defectos conocidos (23 bugs reportados, 22 automatizados).
 
 | Feature | Smoke Test | `@bug` |
 |---|---|---|
@@ -40,7 +40,7 @@ documentan los defectos conocidos (22 bugs reportados, 21 automatizados).
 | Carrito (`2cart`) | 10 | BUG-002, BUG-006 |
 | Checkout (`3checkout`) | 11 | BUG-001, BUG-003, BUG-004, BUG-022 |
 | Logout (`4logout`) | 2 | BUG-007 |
-| Catálogo y ordenamiento (`5products`) | 5 | BUG-005 |
+| Catálogo y ordenamiento (`5products`) | 5 | BUG-005, BUG-023 |
 | Usuarios especiales (`6usuarios_especiales`) | - | BUG-008 a BUG-019 y BUG-021 (21 escenarios) |
 
 ## Funcionalidades automatizadas

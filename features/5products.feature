@@ -40,3 +40,12 @@ Feature: SauceDemo Product Catalog
     When I view the products page
     And I scroll down to the last product
     Then the product catalog shows the product "Sauce Labs T-Shirt (Red)"
+
+  # BUG-023: en Dynamic Catalog > Lazy Load al hacer scroll se siguen repitiendo los productos sin fin.
+  @bug @BUG-023
+  Scenario: Lazy Load shows each product only once
+    Given I open the side menu
+    And I expand the "Dynamic Catalog" section of the side menu
+    And I click "Lazy Load" in the side menu
+    When I scroll down 3 times
+    Then no product is shown more than once
