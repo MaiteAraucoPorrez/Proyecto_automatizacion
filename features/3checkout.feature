@@ -92,11 +92,8 @@ Feature: SauceDemo Checkout
     Then I should see the products page
     And the cart badge is not displayed
 
-  # BUG-001: SauceDemo deja iniciar el checkout con el carrito vacio.
-  # Los escenarios @bug se excluyen de las corridas normales; se ejecutan con: bundle exec cucumber -p bug
+  # BUG-001: SauceDemo deja iniciar el checkout con el carrito vacio y confirma una orden de $0.00.
   @bug @BUG-001
-  # Con el bug, SauceDemo deja recorrer todo el flujo con el carrito vacio y confirma una orden de $0.00.
-  # El escenario recorre el flujo completo para que el video muestre el defecto de principio a fin.
   Scenario: An order cannot be completed with an empty cart
     Given my cart is empty
     When I click the shopping cart icon
@@ -109,7 +106,6 @@ Feature: SauceDemo Checkout
     Then the order is not confirmed
 
   # BUG-022: el total de articulos muestra decimales de mas ($57.980000000000004) por un error de punto flotante.
-  # Con TestData el esperado es $57.98; lo mismo pasa con Fleece Jacket + Bike Light ($59.98).
   @bug @BUG-022
   Scenario: Item total is displayed with two decimals
     Given I click "Add to cart" on the product "Sauce Labs Fleece Jacket"

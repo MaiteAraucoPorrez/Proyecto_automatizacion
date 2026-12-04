@@ -6,7 +6,7 @@ Then('the error message contains {string}') do |text|
   expect(login_page.error_text).to include(text)
 end
 
-# --- Medicion de tiempo (BUG-015: performance_glitch_user tarda ~5 s) ---
+# BUG-015: performance_glitch_user tarda ~5 s
 When('I start measuring the load time') do
   @load_started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 end
@@ -17,7 +17,7 @@ Then('the products page is displayed within {int} seconds') do |seconds|
   expect(elapsed).to be < seconds, format('La pagina tardo %.2f s en mostrarse (maximo %d s)', elapsed, seconds)
 end
 
-# --- BUG-007: dos pestanas con la misma sesion ---
+# BUG-007: dos pestanas con la misma sesion
 Given('I have a second browser tab open with the same session') do
   @first_tab  = current_window
   @second_tab = open_new_window

@@ -12,7 +12,7 @@ Feature: SauceDemo Product Catalog
     And I should see the products page
 
   Scenario: View the product catalog
-    When I view the products page
+    When I scroll down to the last product
     Then I should see the following products with their prices:
       | Product                           | Price  |
       | Sauce Labs Backpack               | $29.99 |
@@ -37,8 +37,7 @@ Feature: SauceDemo Product Catalog
   # BUG-005: el sexto producto tiene un nombre tecnico en lugar de uno comercial
   @bug @BUG-005
   Scenario: Every product has a commercial name
-    When I view the products page
-    And I scroll down to the last product
+    When I scroll down to the last product
     Then the product catalog shows the product "Sauce Labs T-Shirt (Red)"
 
   # BUG-023: en Dynamic Catalog > Lazy Load al hacer scroll se siguen repitiendo los productos sin fin.

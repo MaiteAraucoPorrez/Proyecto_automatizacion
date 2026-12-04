@@ -11,14 +11,12 @@ class InventoryPage < BasePage
     has_css?(TITLE, text: 'Products')
   end
 
-  # Hash { "Nombre" => "$precio" } con lo que muestra la UI
   def products
     all(ITEM).each_with_object({}) do |item, hash|
       hash[item.find(ITEM_NAME).text] = item.find(ITEM_PRICE).text
     end
   end
 
-  # Listas en el orden en que se muestran en pantalla
   def product_names
     all(ITEM).map { |item| item.find(ITEM_NAME).text }
   end
@@ -31,7 +29,7 @@ class InventoryPage < BasePage
     find(SORT).select(option_text)
   end
 
-  # Selecciona el orden y, si el navegador muestra un alert, lo acepta y devuelve su texto (nil si no hubo)
+  # Devuelve el texto del alert si el navegador muestra uno (nil si no hubo)
   def sort_by_capturing_alert(option_text)
     page.accept_alert(wait: 3) { sort_by(option_text) }
   rescue Capybara::ModalNotFound
@@ -57,8 +55,7 @@ class InventoryPage < BasePage
     find(ITEM, text: product_name).find(ITEM_NAME).click
   end
 
-  # Nombres de producto tal como los ve el usuario en pantalla (texto visible). No depende de las clases
-  # del catalogo, asi sirve tambien en vistas como Dynamic Catalog > Lazy Load.
+  # Lee el texto visible, no las clases: sirve tambien en Dynamic Catalog > Lazy Load
   def listed_product_names
     visible_text = page.evaluate_script('document.body.innerText').to_s
     visible_text.split("\n").map(&:strip).select { |line| line.match?(/\A(Sauce Labs|Test\.allTheThings)/) }

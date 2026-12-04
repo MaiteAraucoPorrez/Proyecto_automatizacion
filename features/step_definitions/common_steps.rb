@@ -1,15 +1,10 @@
-# Pasos GENERICOS y de bajo nivel (estilo imperativo): sirven para cualquier pantalla del sitio.
-# Las palabras Given/When/Then del .rb son solo convencion: Cucumber enlaza cada paso por su texto.
-
-# ---- Given: estado inicial ----
 Given('I am on the SauceDemo login page') do
   login_page.load
   expect(login_page).to be_displayed
 end
 
-# ---- When: acciones del usuario sobre la interfaz ----
 When('I type {string} in the {string} field') do |text, field|
-  fill_in field, with: text # el campo se ubica por su placeholder (ej. "Username", "First Name")
+  fill_in field, with: text
 end
 
 When('I click the {string} button') do |button|
@@ -32,24 +27,32 @@ When('I open the page {string} directly') do |path|
   visit path
 end
 
-# ---- Then: verificaciones de navegacion ----
 Then('I should see the products page') do
+  expect(page).to have_current_path('/inventory.html')
   expect(inventory_page).to be_displayed
+  expect(inventory_page.product_names).not_to be_empty
+  expect(page).to have_css(BasePage::CART_LINK)
+  expect(page).to have_css(InventoryPage::MENU_BUTTON)
 end
 
 Then('I should be back on the login page') do
   expect(login_page).to be_displayed
+  expect(page).to have_field('Username')
+  expect(page).to have_field('Password')
+  expect(page).to have_no_css(InventoryPage::ITEM)
 end
 
 Then('I should be on the cart page') do
   expect(page).to have_current_path('/cart.html')
+  expect(cart_page).to be_displayed
+  expect(page).to have_button('Checkout')
+  expect(page).to have_button('Continue Shopping')
 end
 
 Then('the {string} field contains {string}') do |field, value|
   expect(find_field(field).value).to eq(value)
 end
 
-# ---- Then: lo que ve el usuario ----
 Then('I should see {int} products with their name and price') do |count|
   expect(inventory_page.product_names.size).to eq(count)
   inventory_page.product_prices.each do |price|
@@ -64,6 +67,9 @@ end
 
 Then('I should still be on the login page') do
   expect(login_page).to be_displayed
+  expect(page).to have_field('Username')
+  expect(page).to have_field('Password')
+  expect(page).to have_no_css(InventoryPage::ITEM)
 end
 
 Then('no products are displayed') do

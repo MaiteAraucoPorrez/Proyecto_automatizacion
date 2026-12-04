@@ -1,7 +1,3 @@
-When('I view the products page') do
-  expect(inventory_page).to be_displayed
-end
-
 When('I scroll down to the last product') do
   page.execute_script('window.scrollTo(0, document.body.scrollHeight)')
   sleep 1 if ENV['VIDEO'] # pausa para que el video muestre el producto
@@ -42,8 +38,7 @@ Then('the product prices match the prices defined for testing') do
   end
 end
 
-# Valida el orden segun el criterio elegido. Si ordena por precio se comparan los
-# precios (los productos con igual precio pueden salir en cualquier orden).
+# Si ordena por precio se comparan los precios: los productos con igual precio pueden salir en cualquier orden.
 Then('the products are sorted by {string}') do |option|
   if option.start_with?('Name')
     expect(inventory_page.product_names).to eq(TestData.sorted_names(option))
@@ -67,8 +62,13 @@ Then('no product shows the error image') do
 end
 
 Then('the product details show {string} with the price {string}') do |name, price|
+  expect(page).to have_current_path(%r{/inventory-item\.html})
   expect(find('[data-test="inventory-item-name"]').text).to eq(name)
   expect(find('[data-test="inventory-item-price"]').text).to eq(price)
+  expect(find('[data-test="inventory-item-desc"]').text).not_to be_empty
+  expect(page).to have_css('.inventory_details_img')
+  expect(page).to have_button('Back to products')
+  expect(page).to have_css('button[data-test^="add-to-cart"], button[data-test^="remove"]')
 end
 
 Then('no error alert was shown') do
@@ -78,9 +78,12 @@ end
 # About debe llevar a la pagina principal de Sauce Labs (con problem_user termina en /error/404)
 Then('I should be on the Sauce Labs home page') do
   expect(page).to have_current_path(%r{\Ahttps://saucelabs\.com/?\z}, url: true, wait: 8)
+  expect(page.title).not_to be_empty
+  expect(page).to have_css('body *', minimum: 1)
+  expect(page).to have_no_text('404')
 end
 
-# ---- Dynamic Catalog > Lazy Load (BUG-023) ----
+# BUG-023: Dynamic Catalog > Lazy Load
 When('I expand the {string} section of the side menu') do |section|
   inventory_page.expand_menu_section(section)
 end

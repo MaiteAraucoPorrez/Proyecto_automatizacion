@@ -1,6 +1,6 @@
 require 'bigdecimal'
 
-# Datos de prueba definidos por nosotros (NO se leen de la UI).
+# Datos de prueba definidos (NO se leen de la UI).
 # Asi, si la aplicacion mostrara un precio incorrecto, la prueba lo detecta.
 module TestData
   PRODUCTS = {
@@ -22,7 +22,6 @@ module TestData
     format('%.2f', value)
   end
 
-  # Subtotal, impuesto y total esperados para una lista de productos
   def self.expected_summary(names)
     subtotal = names.sum(BigDecimal('0')) { |n| price(n) }
     tax      = (subtotal * TAX_RATE).round(2)
@@ -37,7 +36,6 @@ module TestData
     end
   end
 
-  # Precios esperados (como texto) al ordenar por precio
   def self.sorted_prices(option)
     prices = PRODUCTS.keys.map { |n| price(n) }.sort
     prices = prices.reverse if option == 'Price (high to low)'

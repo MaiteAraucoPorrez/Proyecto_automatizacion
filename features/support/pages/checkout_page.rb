@@ -23,13 +23,10 @@ class CheckoutPage < BasePage
     find(COMPLETE_HEADER).text
   end
 
-  # Productos listados en la pantalla "Overview"
   def overview_product_names
     all('.cart_item .inventory_item_name').map(&:text)
   end
 
-  # Resumen del pedido tal como lo muestra la UI.
-  # Se usan los dos tipos de selector vistos en clase: CSS y XPath.
   def summary
     {
       subtotal: find('.summary_subtotal_label').text,                                  # CSS

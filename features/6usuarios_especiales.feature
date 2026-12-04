@@ -4,9 +4,7 @@ Feature: SauceDemo special users (known bugs)
   As a tester
   I want to check the main flows with problem_user, error_user, visual_user and performance_glitch_user
 
-  # Estos escenarios documentan los bugs encontrados durante las pruebas.
-  # Fallan a proposito mientras el bug siga presente (perfil: bundle exec cucumber -p bug).
-  # Un bug en particular se ejecuta con su etiqueta, por ejemplo: bundle exec cucumber -p bug -t @BUG-013
+  # Escenarios @bug: fallan a proposito mientras el bug siga presente.
 
   Scenario Outline: Product images are the ones of each product
     Given I am on the SauceDemo login page
@@ -14,7 +12,7 @@ Feature: SauceDemo special users (known bugs)
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
     And I should see the products page
-    When I view the products page
+    When I scroll down to the last product
     Then no product shows the error image
 
     @BUG-008
@@ -33,7 +31,7 @@ Feature: SauceDemo special users (known bugs)
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
     And I should see the products page
-    When I view the products page
+    When I scroll down to the last product
     Then the product prices match the prices defined for testing
 
     @BUG-021

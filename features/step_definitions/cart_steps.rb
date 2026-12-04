@@ -7,8 +7,11 @@ Then('the cart badge is not displayed') do
 end
 
 Then('the cart contains the following products:') do |table|
+  expected = table.raw.flatten
   expect(cart_page).to be_displayed
-  expect(cart_page.product_names).to match_array(table.raw.flatten)
+  expect(cart_page.product_names).to match_array(expected)
+  expect(page).to have_css('.cart_item .inventory_item_price', count: expected.size)
+  expect(page).to have_button('Remove', count: expected.size)
 end
 
 # El precio esperado viene de TestData, no de la UI

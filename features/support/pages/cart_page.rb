@@ -17,7 +17,6 @@ class CartPage < BasePage
                  "//div[contains(@class,'inventory_item_price')]").text
   end
 
-  # La cantidad es editable cuando se muestra como campo de texto/numero y no como texto fijo
   def quantity_editable?(name)
     find(ITEM, text: name).has_css?('input')
   end

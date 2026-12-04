@@ -1,18 +1,9 @@
 require 'fileutils'
 
-# ===========================================================================
-# HOOKS (como en clase: se definen por nivel -> escenario, paso y etiqueta)
-# ===========================================================================
-
-# ---------------------------------------------------------------------------
-# Hooks de EJECUCION completa (no vistos en clase): BeforeAll / AfterAll
-# ---------------------------------------------------------------------------
+# BeforeAll / AfterAll (no vistos en clase): una vez por ejecucion
 BeforeAll do
-  # Las capturas se guardan en una carpeta por feature (reports/screenshots/<feature>/).
-  # La carpeta de un feature se limpia solo cuando ese feature se vuelve a ejecutar (ver el hook Before),
-  # asi correr un feature no borra las capturas de los demas.
   FileUtils.mkdir_p('reports/screenshots')
-  FileUtils.rm_f(Dir.glob('reports/screenshots/*.{png,html}'))   # capturas sueltas de versiones anteriores
+  FileUtils.rm_f(Dir.glob('reports/screenshots/*.{png,html}'))
   FileUtils.rm_rf('reports/screenshots/reports')                 # carpeta anidada de versiones anteriores
   $cleaned_feature_dirs = []
   $feature_scenario_count = Hash.new(0)
@@ -31,24 +22,18 @@ AfterAll do
   puts "== Capturas por escenario en reports/screenshots =="
 end
 
-# ---------------------------------------------------------------------------
-# Hook con ETIQUETA (visto en clase: Before '@maximize')
-# Los features que llevan @maximize abren Chrome maximizado.
-# ---------------------------------------------------------------------------
+# Con etiqueta (visto en clase): los features con @maximize abren Chrome maximizado
 Before('@maximize') do
   Capybara.current_session.driver.browser.manage.window.maximize unless ENV['HEADLESS'] == 'true'
 end
 
-# ---------------------------------------------------------------------------
-# Hooks de ESCENARIO (Before / After, vistos en clase)
-# ---------------------------------------------------------------------------
+# Before / After por escenario (vistos en clase)
 Before do |scenario|
   @scenario_started_at = Time.now
   @step_number         = 0
   @scenario_slug       = scenario.name.gsub(/[^\w]+/, '_')[0, 50]
 
-  # Carpeta de capturas: una por feature; los escenarios @bug van aparte (<feature>_bug)
-  # para que correr -p bug no borre las capturas del Smoke Test del mismo feature.
+  # Una carpeta de capturas por feature; los @bug van aparte (<feature>_bug)
   @feature_dir = File.basename(scenario.location.file, '.feature')
   @feature_dir += '_bug' if scenario.source_tag_names.include?('@bug')
   @screenshots_dir = File.expand_path(File.join('reports', 'screenshots', @feature_dir))
@@ -59,24 +44,20 @@ Before do |scenario|
   FileUtils.mkdir_p(@screenshots_dir)
 end
 
-# After corre SIEMPRE, aunque el escenario falle o se omita.
-# 1) Captura de pantalla de CADA escenario (nombre + estado + hora) y la adjunta al reporte HTML.
-# 2) Muestra el estado y el tiempo del escenario en consola.
-# 3) Cierra el navegador (como en los ejemplos del docente). Chrome arranca limpio en cada escenario,
-#    asi el carrito de SauceDemo (localStorage) no se arrastra entre escenarios.
+# After corre siempre: captura por escenario, resumen en consola y cierre del navegador
+# (Chrome arranca limpio en cada escenario para que el carrito no se arrastre)
 After do |scenario|
-  estado = scenario.status.to_s.upcase # PASSED / FAILED / SKIPPED ...
+  estado = scenario.status.to_s.upcase
   $scenario_count   += 1
   $scenario_results[estado] += 1
 
   begin
     $feature_scenario_count[@feature_dir] += 1
     nombre = format('%03d_%s_%s_%s.png', $feature_scenario_count[@feature_dir], @scenario_slug, estado, Time.now.strftime('%H%M%S'))
-    # Ruta absoluta: con una ruta relativa Capybara la une a Capybara.save_path y la captura
-    # terminaba en reports/screenshots/reports/screenshots (y la limpieza del inicio no la encontraba).
+    # Ruta absoluta: con una relativa Capybara la une a Capybara.save_path
     ruta   = File.join(@screenshots_dir, nombre)
     page.save_screenshot(ruta)
-    attach(ruta, 'image/png') # aparece dentro del reporte HTML
+    attach(ruta, 'image/png')
   rescue StandardError => e
     warn "No se pudo guardar la captura: #{e.message}"
   end
@@ -84,17 +65,11 @@ After do |scenario|
   puts "   [#{estado}] #{scenario.name} - #{(Time.now - @scenario_started_at).round(1)} s"
 
   Capybara.current_session.driver.quit
-  # Descarta la sesion para que el siguiente escenario cree un driver con 'options' nuevas.
-  # (Reusar el mismo objeto 'options' hace que Selenium duplique las barras '\' de la ruta de
-  # chrome.exe en cada relanzamiento en Windows, hasta que la ruta deja de ser valida.)
+  # Reusar 'options' duplica las barras de la ruta de chrome.exe en Windows: se crea un driver nuevo
   Capybara.send(:session_pool).clear
 end
 
-# ---------------------------------------------------------------------------
-# Hook de PASO (visto en clase: "step hooks"): AfterStep
-# Con EVIDENCE=true guarda una captura despues de cada paso (evidencias para el board).
-# Uso: bundle exec cucumber -p evidence
-# ---------------------------------------------------------------------------
+# Por paso (visto en clase): con EVIDENCE=true guarda una captura despues de cada paso
 AfterStep do
   @step_number += 1
   next unless ENV['EVIDENCE'] == 'true'
@@ -106,14 +81,8 @@ AfterStep do
   end
 end
 
-# ===========================================================================
-# VIDEO de la automatizacion (opcional, solo si VIDEO=true; perfil: -p video)
-# Graba la pantalla con ffmpeg mientras corre cada escenario y muestra abajo, en el
-# navegador, el paso que se esta ejecutando. Un video por escenario: BUG-013_01_nombre.mp4
-# Requisitos (Windows): ffmpeg instalado (winget install Gyan.FFmpeg). Si falta, la corrida
-# sigue normal y solo avisa que no se pudo grabar. Carpeta de salida: VIDEO_DIR
-# (por defecto ../evidencias_bugs_video, es decir, junto a la carpeta del proyecto).
-# ===========================================================================
+# Video opcional (VIDEO=true, perfil -p video): un .mp4 por escenario grabado con ffmpeg.
+# Carpeta de salida: VIDEO_DIR (por defecto ../evidencias_bugs_video)
 module VideoRecorder
   def self.enabled?
     ENV['VIDEO'] == 'true'
@@ -125,13 +94,13 @@ module VideoRecorder
            '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'ultrafast',
            '-pix_fmt', 'yuv420p', path]
     @io = IO.popen(cmd, 'w')
-    sleep 1.5 # deja que ffmpeg empiece a grabar antes del primer paso
+    sleep 1.5
   rescue StandardError => e
     @io = nil
     warn "No se pudo iniciar la grabacion (instala ffmpeg: winget install Gyan.FFmpeg): #{e.message}"
   end
 
-  # ffmpeg termina limpio (y el .mp4 queda valido) cuando recibe la letra q
+  # ffmpeg cierra bien el .mp4 cuando recibe la letra q
   def self.stop
     return unless @io
 
@@ -162,7 +131,7 @@ STEP_BANNER_JS = <<~JS.freeze
   d.textContent = arguments[0];
 JS
 
-# Se define al final: asi corre despues de maximizar Chrome y de preparar el escenario
+# Se define al final para correr despues de maximizar Chrome
 Before do |scenario|
   next unless VideoRecorder.enabled?
 
@@ -175,8 +144,7 @@ Before do |scenario|
   VideoRecorder.start(File.join(dir, format('%s_%02d_%s.mp4', bug, $video_seq[bug], @scenario_slug)))
 end
 
-# After corre en orden inverso: este se define despues del After principal, asi que se ejecuta ANTES
-# de cerrar el navegador y la grabacion alcanza a mostrar el resultado final.
+# Los After corren en orden inverso: este se ejecuta antes de cerrar el navegador
 After do
   next unless VideoRecorder.enabled?
 
@@ -184,7 +152,7 @@ After do
   VideoRecorder.stop
 end
 
-# Con VIDEO=true: muestra el paso actual en la pagina y espera un momento para que se entienda en el video
+# Muestra el paso actual en la pagina para el video
 AfterStep do |*args|
   next unless VideoRecorder.enabled?
 
@@ -193,7 +161,7 @@ AfterStep do |*args|
   begin
     page.execute_script(STEP_BANNER_JS, "#{@video_label}  >>  #{text}")
   rescue StandardError
-    nil # por ejemplo, si hay un alert abierto
+    nil
   end
   sleep 0.8
 end

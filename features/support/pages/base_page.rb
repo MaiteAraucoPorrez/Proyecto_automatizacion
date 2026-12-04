@@ -1,4 +1,3 @@
-# Clase base de todos los Page Objects: da acceso al DSL de Capybara
 class BasePage
   include Capybara::DSL
 
