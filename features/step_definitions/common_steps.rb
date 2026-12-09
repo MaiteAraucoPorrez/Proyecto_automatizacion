@@ -4,78 +4,70 @@ Given('I am on the SauceDemo login page') do
 end
 
 When('I type {string} in the {string} field') do |text, field|
-  fill_in field, with: text
+  base_page.type_in_field(field, text)
 end
 
 When('I click the {string} button') do |button|
-  click_button button, exact: true
+  base_page.click_button_named(button)
 end
 
 When('I click the shopping cart icon') do
-  inventory_page.open_cart
+  base_page.open_cart
 end
 
 When('I open the side menu') do
-  inventory_page.open_menu
+  base_page.open_menu
 end
 
 When('I click the {string} option of the side menu') do |option|
-  click_link option, exact: true
+  base_page.click_link_named(option)
 end
 
-When('I open the page {string} directly') do |path|
-  visit path
+When('I open the saved link to the products page') do
+  inventory_page.open_saved_link
 end
 
-Then('I should see the products page') do
-  expect(page).to have_current_path('/inventory.html')
+Then('I should see the list of products') do
+  expect(inventory_page.at_products_path?).to be(true)
   expect(inventory_page).to be_displayed
-  expect(inventory_page.product_names).not_to be_empty
-  expect(page).to have_css(BasePage::CART_LINK)
-  expect(page).to have_css(InventoryPage::MENU_BUTTON)
-end
-
-Then('I should be back on the login page') do
-  expect(login_page).to be_displayed
-  expect(page).to have_field('Username')
-  expect(page).to have_field('Password')
-  expect(page).to have_no_css(InventoryPage::ITEM)
-end
-
-Then('I should be on the cart page') do
-  expect(page).to have_current_path('/cart.html')
-  expect(cart_page).to be_displayed
-  expect(page).to have_button('Checkout')
-  expect(page).to have_button('Continue Shopping')
-end
-
-Then('the {string} field contains {string}') do |field, value|
-  expect(find_field(field).value).to eq(value)
+  expect(inventory_page.products).not_to be_empty
 end
 
 Then('I should see {int} products with their name and price') do |count|
   expect(inventory_page.product_names.size).to eq(count)
+  inventory_page.product_names.each { |name| expect(name).not_to be_empty }
   inventory_page.product_prices.each do |price|
     expect(price).to match(/\A\$\d+\.\d{2}\z/)
   end
 end
 
 Then('I should see the shopping cart and the side menu') do
-  expect(page).to have_css(BasePage::CART_LINK)
-  expect(page).to have_css(InventoryPage::MENU_BUTTON)
+  expect(base_page.cart_link_displayed?).to be(true)
+  expect(base_page.menu_button_displayed?).to be(true)
+end
+
+Then('I should be back on the login page') do
+  expect(login_page.shown_without_session?).to be(true)
 end
 
 Then('I should still be on the login page') do
-  expect(login_page).to be_displayed
-  expect(page).to have_field('Username')
-  expect(page).to have_field('Password')
-  expect(page).to have_no_css(InventoryPage::ITEM)
+  expect(login_page.shown_without_session?).to be(true)
 end
 
 Then('no products are displayed') do
-  expect(page).to have_no_css(InventoryPage::ITEM)
+  expect(inventory_page.no_products_displayed?).to be(true)
+end
+
+Then('I should be on the cart page') do
+  expect(cart_page.at_cart_path?).to be(true)
+  expect(cart_page).to be_displayed
+  expect(cart_page.continue_options_displayed?).to be(true)
+end
+
+Then('the {string} field contains {string}') do |field, value|
+  expect(base_page.field_value(field)).to eq(value)
 end
 
 Given('my cart is empty') do
-  expect(inventory_page).not_to be_cart_badge_displayed
+  expect(inventory_page).to be_cart_empty
 end

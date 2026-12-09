@@ -6,24 +6,17 @@ Then('the error message contains {string}') do |text|
   expect(login_page.error_text).to include(text)
 end
 
-# BUG-015: performance_glitch_user tarda ~5 s
-When('I start measuring the load time') do
-  @load_started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+Then('the list of products appears within {int} seconds') do |seconds|
+  elapsed = inventory_page.seconds_until_displayed
+  expect(elapsed).not_to be_nil, 'La lista de productos nunca aparecio'
+  expect(elapsed).to be <= seconds, "La lista de productos aparecio en #{elapsed.round(1)} s (maximo #{seconds} s)"
 end
 
-Then('the products page is displayed within {int} seconds') do |seconds|
-  inventory_page.displayed?
-  elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - @load_started_at
-  expect(elapsed).to be < seconds, format('La pagina tardo %.2f s en mostrarse (maximo %d s)', elapsed, seconds)
-end
-
-# BUG-007: dos pestanas con la misma sesion
 Given('I have a second browser tab open with the same session') do
-  @first_tab  = current_window
-  @second_tab = open_new_window
-  within_window(@second_tab) { visit '/inventory.html' }
+  @first_tab  = base_page.current_tab
+  @second_tab = base_page.open_new_tab_at(InventoryPage::PATH)
 end
 
 When('I switch to the {word} tab') do |which|
-  switch_to_window(which == 'first' ? @first_tab : @second_tab)
+  base_page.switch_to_tab(which == 'first' ? @first_tab : @second_tab)
 end

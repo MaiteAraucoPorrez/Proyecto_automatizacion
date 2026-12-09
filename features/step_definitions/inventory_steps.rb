@@ -1,11 +1,9 @@
 When('I scroll down to the last product') do
-  page.execute_script('window.scrollTo(0, document.body.scrollHeight)')
-  sleep 1 if ENV['VIDEO'] # pausa para que el video muestre el producto
+  inventory_page.scroll_to_last_product
 end
 
-# Generico: sirve para "Add to cart" y "Remove", en el catalogo y en el carrito
 When('I click {string} on the product {string}') do |button, product|
-  find('.inventory_item, .cart_item', text: product).click_button(button)
+  base_page.click_product_button(product, button)
   selected_products << product if button == 'Add to cart'
   selected_products.delete(product) if button == 'Remove'
 end
@@ -22,7 +20,6 @@ When('I click on the name of the product {string}') do |product|
   inventory_page.open_details(product)
 end
 
-# Itera la tabla fila por fila y compara cada producto con lo mostrado en la UI
 Then('I should see the following products with their prices:') do |table|
   shown = inventory_page.products
   expect(shown.size).to eq(table.hashes.size)
@@ -31,11 +28,14 @@ Then('I should see the following products with their prices:') do |table|
   end
 end
 
-# Compara los precios de la UI contra los datos de prueba definidos en TestData
 Then('the product prices match the prices defined for testing') do
   TestData::PRODUCTS.each do |name, price|
     expect(inventory_page.products[name]).to eq("$#{price}")
   end
+end
+
+Then('the sort dropdown shows {string}') do |option|
+  expect(inventory_page.active_sort_option).to eq(option)
 end
 
 # Si ordena por precio se comparan los precios: los productos con igual precio pueden salir en cualquier orden.
@@ -55,20 +55,23 @@ Then('the product catalog shows the product {string}') do |name|
   expect(inventory_page.product_names).to include(name)
 end
 
-# Imagen de error de SauceDemo (sl-404) mostrada en lugar de la foto del producto
-Then('no product shows the error image') do
-  broken = inventory_page.image_sources.select { |src| src.include?('sl-404') }
+Then('every product shows its own picture') do
+  sources = inventory_page.image_sources
+  expect(sources).not_to be_empty
+  broken = sources.select { |src| src.include?('sl-404') }
   expect(broken.size).to eq(0), "#{broken.size} producto(s) muestran la imagen de error sl-404"
+  repeated = sources.group_by { |src| src }.select { |_, list| list.size > 1 }.keys
+  expect(repeated).to be_empty, "Productos que comparten la misma foto: #{repeated.join(', ')}"
 end
 
 Then('the product details show {string} with the price {string}') do |name, price|
-  expect(page).to have_current_path(%r{/inventory-item\.html})
-  expect(find('[data-test="inventory-item-name"]').text).to eq(name)
-  expect(find('[data-test="inventory-item-price"]').text).to eq(price)
-  expect(find('[data-test="inventory-item-desc"]').text).not_to be_empty
-  expect(page).to have_css('.inventory_details_img')
-  expect(page).to have_button('Back to products')
-  expect(page).to have_css('button[data-test^="add-to-cart"], button[data-test^="remove"]')
+  expect(product_detail_page).to be_displayed
+  expect(product_detail_page.name).to eq(name)
+  expect(product_detail_page.price).to eq(price)
+  expect(product_detail_page.description).not_to be_empty
+  expect(product_detail_page.image_displayed?).to be(true)
+  expect(product_detail_page.back_button_displayed?).to be(true)
+  expect(product_detail_page.cart_action_displayed?).to be(true)
 end
 
 Then('no error alert was shown') do
@@ -77,26 +80,22 @@ end
 
 # About debe llevar a la pagina principal de Sauce Labs (con problem_user termina en /error/404)
 Then('I should be on the Sauce Labs home page') do
-  expect(page).to have_current_path(%r{\Ahttps://saucelabs\.com/?\z}, url: true, wait: 8)
-  expect(page.title).not_to be_empty
-  expect(page).to have_css('body *', minimum: 1)
-  expect(page).to have_no_text('404')
+  expect(saucelabs_page).to be_displayed
+  expect(saucelabs_page.title).not_to be_empty
+  expect(saucelabs_page.content_loaded?).to be(true)
+  expect(saucelabs_page.shows_not_found?).to be(false)
 end
 
-# BUG-023: Dynamic Catalog > Lazy Load
 When('I expand the {string} section of the side menu') do |section|
-  inventory_page.expand_menu_section(section)
+  base_page.expand_menu_section(section)
 end
 
 When('I click {string} in the side menu') do |option|
-  inventory_page.click_menu_item(option)
+  base_page.click_menu_item(option)
 end
 
 When('I scroll down {int} times') do |times|
-  times.times do
-    page.execute_script('window.scrollTo(0, document.body.scrollHeight)')
-    sleep 1 # da tiempo a que la carga diferida agregue productos
-  end
+  inventory_page.scroll_down(times)
 end
 
 Then('no product is shown more than once') do
