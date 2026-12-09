@@ -1,14 +1,33 @@
 class InventoryPage < BasePage
+  PATH         = '/inventory.html'.freeze
   TITLE        = '[data-test="title"]'.freeze
   ITEM         = '.inventory_item'.freeze
   ITEM_NAME    = '.inventory_item_name'.freeze
   ITEM_PRICE   = '.inventory_item_price'.freeze
   SORT         = '[data-test="product-sort-container"]'.freeze
-  MENU_BUTTON  = '#react-burger-menu-btn'.freeze
+  ACTIVE_SORT  = '[data-test="active-option"]'.freeze
   IMAGE        = '.inventory_item img'.freeze
 
-  def displayed?
-    has_css?(TITLE, text: 'Products')
+  def displayed?(wait: Capybara.default_max_wait_time)
+    has_css?(TITLE, text: 'Products', wait: wait)
+  end
+
+  def seconds_until_displayed
+    return nil unless displayed?
+
+    Time.now - BasePage.last_click_at
+  end
+
+  def at_products_path?
+    at_path?(PATH)
+  end
+
+  def open_saved_link
+    visit PATH
+  end
+
+  def no_products_displayed?
+    has_no_css?(ITEM)
   end
 
   def products
@@ -29,22 +48,25 @@ class InventoryPage < BasePage
     find(SORT).select(option_text)
   end
 
-  # Devuelve el texto del alert si el navegador muestra uno (nil si no hubo)
+  def active_sort_option
+    find(ACTIVE_SORT).text
+  end
+
   def sort_by_capturing_alert(option_text)
     page.accept_alert(wait: 3) { sort_by(option_text) }
   rescue Capybara::ModalNotFound
     nil
   end
 
-  def open_menu
-    find(MENU_BUTTON).click
-  end
-
-  # XPath: busca la tarjeta del producto por su nombre y revisa el texto de su boton ("Add to cart" o "Remove")
   def product_shows_button?(product_name, button)
     has_xpath?("//div[contains(concat(' ',normalize-space(@class),' '),' inventory_item ')]" \
                "[.//div[contains(@class,'inventory_item_name')][normalize-space()='#{product_name}']]" \
                "//button[normalize-space()='#{button}']")
+  end
+
+  def scroll_to_last_product
+    scroll_to_bottom
+    sleep 1 if ENV['VIDEO']
   end
 
   def image_sources
@@ -55,22 +77,16 @@ class InventoryPage < BasePage
     find(ITEM, text: product_name).find(ITEM_NAME).click
   end
 
+  def scroll_down(times)
+    times.times do
+      scroll_to_bottom
+      sleep 1 # da tiempo a que la carga diferida agregue productos
+    end
+  end
+
   # Lee el texto visible, no las clases: sirve tambien en Dynamic Catalog > Lazy Load
   def listed_product_names
     visible_text = page.evaluate_script('document.body.innerText').to_s
     visible_text.split("\n").map(&:strip).select { |line| line.match?(/\A(Sauce Labs|Test\.allTheThings)/) }
-  end
-
-  # XPath por texto: el menu lateral de Dynamic Catalog se despliega al hacer clic en su titulo
-  def expand_menu_section(text)
-    find(:xpath, menu_text_xpath(text), match: :first).click
-  end
-
-  def click_menu_item(text)
-    find(:xpath, menu_text_xpath(text), match: :first).click
-  end
-
-  def menu_text_xpath(text)
-    "//*[self::a or self::button or self::li or self::span or self::div][normalize-space(text())='#{text}']"
   end
 end
