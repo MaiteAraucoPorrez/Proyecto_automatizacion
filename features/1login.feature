@@ -9,7 +9,7 @@ Feature: SauceDemo Login
     When I type "standard_user" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    Then I should see the products page
+    Then I should see the list of products
     And I should see 6 products with their name and price
     And I should see the shopping cart and the side menu
 
@@ -39,7 +39,7 @@ Feature: SauceDemo Login
 
   Scenario: Products page cannot be accessed without logging in
     Given I am on the SauceDemo login page
-    When I open the page "/inventory.html" directly
+    When I open the saved link to the products page
     Then the error message contains "when you are logged in"
     And I should still be on the login page
     And no products are displayed

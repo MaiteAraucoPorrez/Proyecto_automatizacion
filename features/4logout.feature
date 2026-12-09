@@ -9,7 +9,7 @@ Feature: SauceDemo Logout
     And I type "standard_user" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
 
   Scenario: Logout from the products page
     When I open the side menu
@@ -21,7 +21,7 @@ Feature: SauceDemo Logout
   Scenario: Products page cannot be accessed after logging out
     Given I open the side menu
     And I click the "Logout" option of the side menu
-    When I open the page "/inventory.html" directly
+    When I open the saved link to the products page
     Then the error message contains "when you are logged in"
     And I should still be on the login page
     And no products are displayed
@@ -35,3 +35,4 @@ Feature: SauceDemo Logout
     And I click the "Logout" option of the side menu
     And I switch to the first tab
     Then I should be back on the login page
+    And no products are displayed

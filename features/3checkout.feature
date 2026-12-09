@@ -9,7 +9,7 @@ Feature: SauceDemo Checkout
     And I type "standard_user" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
 
   Scenario: Complete a purchase successfully
     Given I click "Add to cart" on the product "Sauce Labs Backpack"
@@ -21,7 +21,7 @@ Feature: SauceDemo Checkout
     And I click the "Continue" button
     And I click the "Finish" button
     Then I should see the confirmation message "Thank you for your order!"
-    And the cart badge is not displayed
+    And the cart icon shows no products
 
   Scenario Outline: The order summary validates item total, tax and total of two products
     Given I click "Add to cart" on the product "<product1>"
@@ -76,8 +76,8 @@ Feature: SauceDemo Checkout
     And I type "0591" in the "Zip/Postal Code" field
     And I click the "Continue" button
     When I click the "Cancel" button
-    Then I should see the products page
-    And the cart badge shows 1 item
+    Then I should see the list of products
+    And the cart icon shows 1 item
 
   Scenario: Go back to the products page after finishing the purchase
     Given I click "Add to cart" on the product "Sauce Labs Backpack"
@@ -89,8 +89,8 @@ Feature: SauceDemo Checkout
     And I click the "Continue" button
     And I click the "Finish" button
     When I click the "Back Home" button
-    Then I should see the products page
-    And the cart badge is not displayed
+    Then I should see the list of products
+    And the cart icon shows no products
 
   # BUG-001: SauceDemo deja iniciar el checkout con el carrito vacio y confirma una orden de $0.00.
   @bug @BUG-001
@@ -103,7 +103,7 @@ Feature: SauceDemo Checkout
     And I type "1234" in the "Zip/Postal Code" field
     And I click the "Continue" button
     And I click the "Finish" button
-    Then the order is not confirmed
+    Then I should not see the order confirmation
 
   # BUG-022: el total de articulos muestra decimales de mas ($57.980000000000004) por un error de punto flotante.
   @bug @BUG-022

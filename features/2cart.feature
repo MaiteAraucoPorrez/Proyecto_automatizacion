@@ -9,12 +9,12 @@ Feature: SauceDemo Shopping Cart
     And I type "standard_user" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
 
   Scenario: Add one product to the cart
     When I click "Add to cart" on the product "Sauce Labs Backpack"
     And I click the shopping cart icon
-    Then the cart badge shows 1 item
+    Then the cart icon shows 1 item
     And the cart contains the following products:
       | Sauce Labs Backpack |
 
@@ -22,7 +22,7 @@ Feature: SauceDemo Shopping Cart
     When I click "Add to cart" on the product "Sauce Labs Backpack"
     And I click "Add to cart" on the product "Sauce Labs Bike Light"
     And I click the shopping cart icon
-    Then the cart badge shows 2 items
+    Then the cart icon shows 2 items
     And the cart contains the following products:
       | Sauce Labs Backpack   |
       | Sauce Labs Bike Light |
@@ -48,12 +48,12 @@ Feature: SauceDemo Shopping Cart
     When I click "Remove" on the product "Sauce Labs Backpack"
     Then the cart contains the following products:
       | Sauce Labs Bike Light |
-    And the cart badge shows 1 item
+    And the cart icon shows 1 item
 
   Scenario: Remove the only product from the products page
     Given I click "Add to cart" on the product "Sauce Labs Onesie"
     When I click "Remove" on the product "Sauce Labs Onesie"
-    Then the cart badge is not displayed
+    Then the cart icon shows no products
     And the product "Sauce Labs Onesie" shows the "Add to cart" button
 
   # BUG-002: Reset App State vacia el contador pero los botones siguen en "Remove"
@@ -62,7 +62,7 @@ Feature: SauceDemo Shopping Cart
     Given I click "Add to cart" on the product "Sauce Labs Backpack"
     When I open the side menu
     And I click the "Reset App State" option of the side menu
-    Then the cart badge is not displayed
+    Then the cart icon shows no products
     And the product "Sauce Labs Backpack" shows the "Add to cart" button
 
   # BUG-006: la cantidad (QTY) del carrito es texto fijo en 1

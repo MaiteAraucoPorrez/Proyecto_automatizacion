@@ -9,7 +9,7 @@ Feature: SauceDemo Product Catalog
     And I type "standard_user" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
 
   Scenario: View the product catalog
     When I scroll down to the last product
@@ -25,7 +25,8 @@ Feature: SauceDemo Product Catalog
 
   Scenario Outline: Sort the products
     When I select "<option>" in the sort dropdown
-    Then the products are sorted by "<option>"
+    Then the sort dropdown shows "<option>"
+    And the products are sorted by "<option>"
 
     Examples:
       | option              |

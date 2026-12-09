@@ -11,9 +11,9 @@ Feature: SauceDemo special users (known bugs)
     And I type "<user>" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
     When I scroll down to the last product
-    Then no product shows the error image
+    Then every product shows its own picture
 
     @BUG-008
     Examples:
@@ -30,7 +30,7 @@ Feature: SauceDemo special users (known bugs)
     And I type "<user>" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
     When I scroll down to the last product
     Then the product prices match the prices defined for testing
 
@@ -44,9 +44,10 @@ Feature: SauceDemo special users (known bugs)
     And I type "<user>" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
     When I select "<option>" in the sort dropdown
-    Then the products are sorted by "<option>"
+    Then the sort dropdown shows "<option>"
+    And the products are sorted by "<option>"
 
     @BUG-009
     Examples:
@@ -59,9 +60,10 @@ Feature: SauceDemo special users (known bugs)
     And I type "<user>" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
     When I select "<option>" in the sort dropdown accepting any browser alert
     Then no error alert was shown
+    And the sort dropdown shows "<option>"
     And the products are sorted by "<option>"
 
     @BUG-017
@@ -74,9 +76,9 @@ Feature: SauceDemo special users (known bugs)
     And I type "<user>" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
     When I click "Add to cart" on the product "<product>"
-    Then the cart badge shows 1 item
+    Then the cart icon shows 1 item
     And the product "<product>" shows the "Remove" button
 
     @BUG-010
@@ -98,10 +100,10 @@ Feature: SauceDemo special users (known bugs)
     And I type "<user>" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
     And I click "Add to cart" on the product "Sauce Labs Backpack"
     When I click "Remove" on the product "Sauce Labs Backpack"
-    Then the cart badge is not displayed
+    Then the cart icon shows no products
     And the product "Sauce Labs Backpack" shows the "Add to cart" button
 
     @BUG-011
@@ -119,7 +121,7 @@ Feature: SauceDemo special users (known bugs)
     And I type "<user>" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
     When I click on the name of the product "<product>"
     Then the product details show "<product>" with the price "<price>"
 
@@ -133,7 +135,7 @@ Feature: SauceDemo special users (known bugs)
     And I type "<user>" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
     And I click "Add to cart" on the product "Sauce Labs Backpack"
     And I click the shopping cart icon
     And I click the "Checkout" button
@@ -159,7 +161,7 @@ Feature: SauceDemo special users (known bugs)
     And I type "<user>" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
     And I click "Add to cart" on the product "Sauce Labs Backpack"
     And I click the shopping cart icon
     And I click the "Checkout" button
@@ -185,7 +187,7 @@ Feature: SauceDemo special users (known bugs)
     And I type "<user>" in the "Username" field
     And I type "secret_sauce" in the "Password" field
     And I click the "Login" button
-    And I should see the products page
+    And I should see the list of products
     When I open the side menu
     And I click the "About" option of the side menu
     Then I should be on the Sauce Labs home page
@@ -199,9 +201,8 @@ Feature: SauceDemo special users (known bugs)
     Given I am on the SauceDemo login page
     And I type "<user>" in the "Username" field
     And I type "secret_sauce" in the "Password" field
-    When I start measuring the load time
-    And I click the "Login" button
-    Then the products page is displayed within 2 seconds
+    When I click the "Login" button
+    Then the list of products appears within 2 seconds
 
     @BUG-015
     Examples:
