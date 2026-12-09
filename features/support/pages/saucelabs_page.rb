@@ -1,4 +1,3 @@
-# Sitio externo de Sauce Labs al que lleva el enlace "About" del menu
 class SauceLabsPage < BasePage
   HOME = %r{\Ahttps://saucelabs\.com/?\z}.freeze
 

@@ -1,4 +1,3 @@
-# Pagina de detalle de un producto (se abre al hacer clic en su nombre)
 class ProductDetailPage < BasePage
   PATH_PATTERN = %r{/inventory-item\.html}.freeze
   NAME         = '[data-test="inventory-item-name"]'.freeze
