@@ -30,6 +30,7 @@ end
 # Before / After por escenario (vistos en clase)
 Before do |scenario|
   @scenario_started_at = Time.now
+  @last_step_at        = nil
   @step_number         = 0
   @scenario_slug       = scenario.name.gsub(/[^\w]+/, '_')[0, 50]
 
@@ -67,6 +68,19 @@ After do |scenario|
   Capybara.current_session.driver.quit
   # Reusar 'options' duplica las barras de la ruta de chrome.exe en Windows: se crea un driver nuevo
   Capybara.send(:session_pool).clear
+end
+
+# Aviso de pasos lentos: avisa en consola cualquier paso que tarde mas de 5 s (sirve para encontrar esperas innecesarias)
+# Mide el tiempo entre el fin de un paso y el fin del siguiente
+AfterStep do |*args|
+  ahora   = Time.now
+  inicio  = @last_step_at || @scenario_started_at
+  duracion = ahora - inicio
+  @last_step_at = ahora
+  next if duracion < 5
+
+  step = args.last
+  puts "   [LENTO] #{duracion.round(1)} s - #{step.respond_to?(:text) ? step.text : 'paso'}"
 end
 
 # Por paso (visto en clase): con EVIDENCE=true guarda una captura despues de cada paso
