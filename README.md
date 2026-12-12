@@ -12,7 +12,8 @@ Proyecto del **Automation Sprint** de la materia SIS-312 Gestión de Calidad de 
 3. [Funcionalidades automatizadas](#funcionalidades-automatizadas)
 4. [Acceso al proyecto](#acceso-al-proyecto)
 5. [Estructura de carpetas](#estructura-de-carpetas)
-6. [Tecnologías utilizadas](#tecnologías-utilizadas)
+6. [Patrón Page Object Model](#patrón-page-object-model)
+7. [Tecnologías utilizadas](#tecnologías-utilizadas)
 
 ## Descripción del proyecto
 Framework de pruebas automatizadas con enfoque **BDD** para ejecutar un **Smoke Test** sobre la AUT
@@ -46,7 +47,7 @@ documentan los defectos conocidos (23 bugs reportados, 22 automatizados).
 ## Funcionalidades automatizadas
 **Login** (`1login.feature`): login exitoso, usuario bloqueado, credenciales inválidas (`Scenario Outline`) y acceso directo a la página de productos sin sesión.
 
-**Carrito** (`2cart.feature`): agregar uno o varios productos, precio de cada producto (`Scenario Outline`), quitar productos y badge del carrito.
+**Carrito** (`2cart.feature`): agregar uno o varios productos, precio de cada producto (`Scenario Outline`), quitar productos y contador del carrito.
 
 **Checkout** (`3checkout.feature`): compra completa, compra de dos productos con totales calculados desde `TestData` (`Scenario Outline`), campos obligatorios, cancelar y volver al inicio.
 
@@ -93,13 +94,40 @@ features/
     ├── hooks.rb              Hooks (Before, After, BeforeAll, AfterAll, AfterStep)
     ├── test_data.rb          Datos de prueba
     ├── world_pages.rb        Acceso a los Page Objects desde los pasos
-    └── pages/                Page Objects
+    └── pages/                Page Objects (uno por pantalla + BasePage)
 reports/                      Reportes y capturas generados (no se versionan)
 grabar_bugs.bat               Graba un video por bug (VIDEO=true, requiere ffmpeg)
 patch_*.rb                    Parches opcionales para Windows
 cucumber.yml                  Perfiles de ejecución
 Gemfile                       Dependencias
 ```
+
+## Patrón Page Object Model
+Cada pantalla de SauceDemo tiene una clase en `features/support/pages/` que **guarda sus selectores y expone
+lo que el usuario puede hacer o ver en ella**. Los pasos (`step_definitions/`) nunca contienen selectores:
+solo llaman a los Page Objects y hacen las verificaciones (`expect`).
+
+| Clase | Pantalla |
+|---|---|
+| `BasePage` | Comportamiento común: carrito, menú lateral, pestañas y acciones por texto visible |
+| `LoginPage` | Login |
+| `InventoryPage` | Catálogo de productos y ordenamiento |
+| `ProductDetailPage` | Detalle de un producto |
+| `CartPage` | Carrito |
+| `CheckoutPage` | Checkout (datos, resumen y confirmación) |
+| `SauceLabsPage` | Sitio externo al que lleva "About" |
+
+**Por qué se usa:**
+- **Un cambio de interfaz se corrige en un solo archivo.** Si cambia el selector del botón de login, se edita
+  `LoginPage` y los 65 escenarios siguen funcionando.
+- **Los pasos se leen como el comportamiento del usuario** (`inventory_page.active_sort_option`), no como código
+  del navegador.
+- **Se reutiliza**: un método de página sirve para muchos escenarios.
+- **Las verificaciones quedan en los pasos**: las páginas devuelven datos o `true/false` y no deciden si una
+  prueba pasa o falla.
+
+Los selectores usan CSS (clases y atributos `data-test`) y XPath donde se necesita ubicar por el texto
+visible o recorrer del elemento al contenedor.
 
 ## Tecnologías utilizadas
 Ruby, Cucumber, Gherkin, Capybara, Selenium WebDriver, RSpec y Chrome.
