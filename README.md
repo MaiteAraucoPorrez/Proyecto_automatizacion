@@ -32,7 +32,7 @@ Todos los escenarios forman el **Smoke Test**: cubren el flujo crítico de compr
 etiqueta de área (`@login`, `@carrito`, `@checkout`, `@logout`, `@catalogo`) y los defectos conocidos van con `@bug` y su id (`@BUG-001` ... `@BUG-023`; BUG-020 es visual y no se automatiza).
 
 ## Estado del proyecto
-Sprint del 24 de noviembre al 2 de diciembre. Smoke Test de **35 escenarios** y **30 escenarios `@bug`** que
+Sprint del 24 de noviembre al 2 de diciembre. Smoke Test de **36 escenarios** y **30 escenarios `@bug`** que
 documentan los defectos conocidos (23 bugs reportados, 22 automatizados).
 
 | Feature | Smoke Test | `@bug` |
@@ -41,8 +41,19 @@ documentan los defectos conocidos (23 bugs reportados, 22 automatizados).
 | Carrito (`2cart`) | 10 | BUG-002, BUG-006 |
 | Checkout (`3checkout`) | 11 | BUG-001, BUG-003, BUG-004, BUG-022 |
 | Logout (`4logout`) | 2 | BUG-007 |
-| Catálogo y ordenamiento (`5products`) | 5 | BUG-005, BUG-023 |
+| Catálogo y ordenamiento (`5products`) | 6 | BUG-005, BUG-023 |
 | Usuarios especiales (`6usuarios_especiales`) | - | BUG-008 a BUG-019 y BUG-021 (21 escenarios) |
+
+## Criterios de selección del smoke
+Un escenario entra al smoke si cumple como mínimo **criticidad para el negocio** y **repetitividad**; tedioso y consume tiempo lo refuerzan. Cada feature lleva su nivel como etiqueta (`@criticidad-alta`, `@criticidad-media`), por ejemplo `cucumber -t @criticidad-alta`.
+
+| Área | Criticidad | Por qué |
+|---|---|---|
+| Checkout | Alta | Un total mal calculado afecta el cobro e ingresos |
+| Login | Alta | Sin acceso no se puede vender; protege las cuentas |
+| Carrito | Alta | El precio mostrado debe ser el que se cobra |
+| Logout | Alta | Seguridad de la sesión |
+| Catálogo | Media | Es la vitrina de la tienda; un error resta confianza pero no impide comprar |
 
 ## Funcionalidades automatizadas
 **Login** (`1login.feature`): login exitoso, usuario bloqueado, credenciales inválidas (`Scenario Outline`) y acceso directo a la página de productos sin sesión.
@@ -53,7 +64,7 @@ documentan los defectos conocidos (23 bugs reportados, 22 automatizados).
 
 **Logout** (`4logout.feature`): cerrar sesión y acceso restringido a rutas privadas.
 
-**Catálogo** (`5products.feature`): productos y precios, ordenamiento por nombre y precio (`Scenario Outline`).
+**Catálogo** (`5products.feature`): productos, precios y foto de cada producto, ordenamiento por nombre y precio (`Scenario Outline`) y detalle de un producto.
 
 **Usuarios especiales** (`6usuarios_especiales.feature`): problem_user, error_user, visual_user y performance_glitch_user; todos son escenarios `@bug`.
 

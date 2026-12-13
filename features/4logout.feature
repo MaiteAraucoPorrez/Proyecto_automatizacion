@@ -1,4 +1,4 @@
-@logout @maximize
+@logout @maximize @criticidad-alta
 Feature: SauceDemo Logout
   In order to protect my account
   As a logged in customer

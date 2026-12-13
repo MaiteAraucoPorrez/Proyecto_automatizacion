@@ -1,4 +1,4 @@
-@carrito @maximize
+@carrito @maximize @criticidad-alta
 Feature: SauceDemo Shopping Cart
   In order to buy products
   As a logged in customer

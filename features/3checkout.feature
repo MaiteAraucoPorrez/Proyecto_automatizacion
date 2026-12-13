@@ -1,4 +1,4 @@
-@checkout @maximize
+@checkout @maximize @criticidad-alta
 Feature: SauceDemo Checkout
   In order to receive my products
   As a logged in customer
