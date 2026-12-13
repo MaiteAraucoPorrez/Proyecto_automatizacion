@@ -22,8 +22,12 @@ class ProductDetailPage < BasePage
     find(DESCRIPTION).text
   end
 
-  def image_displayed?
-    has_css?(IMAGE)
+  def picture_source
+    has_css?(IMAGE) ? find(IMAGE)[:src].to_s : ''
+  end
+
+  def picture_loaded?
+    has_css?(IMAGE) && find(IMAGE).evaluate_script('this.complete && this.naturalWidth > 0')
   end
 
   def back_button_displayed?

@@ -6,7 +6,7 @@ class InventoryPage < BasePage
   ITEM_PRICE   = '.inventory_item_price'.freeze
   SORT         = '[data-test="product-sort-container"]'.freeze
   ACTIVE_SORT  = '[data-test="active-option"]'.freeze
-  IMAGE        = '.inventory_item img'.freeze
+  IMAGE        = 'img'.freeze
 
   def displayed?(wait: Capybara.default_max_wait_time)
     has_css?(TITLE, text: 'Products', wait: wait)
@@ -69,8 +69,16 @@ class InventoryPage < BasePage
     sleep 1 if ENV['VIDEO']
   end
 
-  def image_sources
-    all(IMAGE).map { |img| img[:src].to_s }
+  def product_pictures
+    all(ITEM).each_with_object({}) do |item, hash|
+      hash[item.find(ITEM_NAME).text] = item.all(IMAGE, minimum: 0).first&.[](:src).to_s
+    end
+  end
+
+  def products_with_unloaded_picture
+    all(ITEM).reject do |item|
+      item.all(IMAGE, minimum: 0).first&.evaluate_script('this.complete && this.naturalWidth > 0')
+    end.map { |item| item.find(ITEM_NAME).text }
   end
 
   def open_details(product_name)

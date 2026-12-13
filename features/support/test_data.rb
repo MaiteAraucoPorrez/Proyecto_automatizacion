@@ -12,10 +12,29 @@ module TestData
     'Test.allTheThings() T-Shirt (Red)' => '15.99'
   }.freeze
 
+  # Fragmento del nombre de archivo de la foto de cada producto (sin el hash, que cambia en cada version del sitio).
+  PRODUCT_IMAGES = {
+    'Sauce Labs Backpack'              => 'sauce-backpack',
+    'Sauce Labs Bike Light'            => 'bike-light',
+    'Sauce Labs Bolt T-Shirt'          => 'bolt-shirt',
+    'Sauce Labs Fleece Jacket'         => 'sauce-pullover',
+    'Sauce Labs Onesie'                => 'red-onesie',
+    'Test.allTheThings() T-Shirt (Red)' => 'red-tatt'
+  }.freeze
+
   TAX_RATE = BigDecimal('0.08')
 
   def self.price(name)
     BigDecimal(PRODUCTS.fetch(name) { raise ArgumentError, "Producto sin precio definido: #{name}" })
+  end
+
+  def self.picture_matches?(name, src)
+    src.to_s.include?(PRODUCT_IMAGES.fetch(name) { raise ArgumentError, "Producto sin foto definida: #{name}" })
+  end
+
+  def self.picture_description(src)
+    file = File.basename(src.to_s)
+    file.empty? ? 'sin imagen' : file
   end
 
   def self.money(value)
