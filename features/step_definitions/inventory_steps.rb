@@ -56,12 +56,12 @@ Then('the product catalog shows the product {string}') do |name|
 end
 
 Then('every product shows its own picture') do
-  sources = inventory_page.image_sources
-  expect(sources).not_to be_empty
-  broken = sources.select { |src| src.include?('sl-404') }
-  expect(broken.size).to eq(0), "#{broken.size} producto(s) muestran la imagen de error sl-404"
-  repeated = sources.group_by { |src| src }.select { |_, list| list.size > 1 }.keys
-  expect(repeated).to be_empty, "Productos que comparten la misma foto: #{repeated.join(', ')}"
+  pictures = inventory_page.product_pictures
+  expect(pictures).not_to be_empty
+  wrong = TestData::PRODUCTS.keys.reject { |name| TestData.picture_matches?(name, pictures[name]) }
+  detail = wrong.map { |name| "#{name} muestra #{TestData.picture_description(pictures[name])}" }
+  expect(wrong).to be_empty, "Productos con la foto equivocada o sin foto: #{detail.join('; ')}"
+  expect(inventory_page.products_with_unloaded_picture).to be_empty
 end
 
 Then('the product details show {string} with the price {string}') do |name, price|
@@ -69,7 +69,9 @@ Then('the product details show {string} with the price {string}') do |name, pric
   expect(product_detail_page.name).to eq(name)
   expect(product_detail_page.price).to eq(price)
   expect(product_detail_page.description).not_to be_empty
-  expect(product_detail_page.image_displayed?).to be(true)
+  expect(TestData.picture_matches?(name, product_detail_page.picture_source)).to be(true),
+         "La foto del detalle no es la de #{name}: #{TestData.picture_description(product_detail_page.picture_source)}"
+  expect(product_detail_page.picture_loaded?).to be(true)
   expect(product_detail_page.back_button_displayed?).to be(true)
   expect(product_detail_page.cart_action_displayed?).to be(true)
 end

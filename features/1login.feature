@@ -1,4 +1,4 @@
-@login @maximize
+@login @maximize @criticidad-alta
 Feature: SauceDemo Login
   In order to buy products on SauceDemo
   As a customer
@@ -11,6 +11,7 @@ Feature: SauceDemo Login
     And I click the "Login" button
     Then I should see the list of products
     And I should see 6 products with their name and price
+    And every product shows its own picture
     And I should see the shopping cart and the side menu
 
   Scenario: Login with a locked out user

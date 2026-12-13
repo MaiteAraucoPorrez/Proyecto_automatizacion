@@ -1,4 +1,4 @@
-@catalogo @maximize
+@catalogo @maximize @criticidad-media
 Feature: SauceDemo Product Catalog
   In order to choose what to buy
   As a logged in customer
@@ -22,11 +22,13 @@ Feature: SauceDemo Product Catalog
       | Sauce Labs Onesie                 | $7.99  |
       | Test.allTheThings() T-Shirt (Red) | $15.99 |
     And the product prices match the prices defined for testing
+    And every product shows its own picture
 
   Scenario Outline: Sort the products
     When I select "<option>" in the sort dropdown
     Then the sort dropdown shows "<option>"
     And the products are sorted by "<option>"
+    And every product shows its own picture
 
     Examples:
       | option              |
@@ -34,6 +36,10 @@ Feature: SauceDemo Product Catalog
       | Name (Z to A)       |
       | Price (low to high) |
       | Price (high to low) |
+
+  Scenario: A product opens its own detail page
+    When I click on the name of the product "Sauce Labs Bolt T-Shirt"
+    Then the product details show "Sauce Labs Bolt T-Shirt" with the price "$15.99"
 
   # BUG-005: el sexto producto tiene un nombre tecnico en lugar de uno comercial
   @bug @BUG-005
