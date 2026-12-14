@@ -24,18 +24,20 @@ Feature: SauceDemo Product Catalog
     And the product prices match the prices defined for testing
     And every product shows its own picture
 
+  # Cada caso parte del orden contrario para que el cambio se note aunque el catalogo ya venga ordenado de A a Z.
   Scenario Outline: Sort the products
+    Given I select "<previous>" in the sort dropdown
     When I select "<option>" in the sort dropdown
     Then the sort dropdown shows "<option>"
     And the products are sorted by "<option>"
     And every product shows its own picture
 
     Examples:
-      | option              |
-      | Name (A to Z)       |
-      | Name (Z to A)       |
-      | Price (low to high) |
-      | Price (high to low) |
+      | previous            | option              |
+      | Name (Z to A)       | Name (A to Z)       |
+      | Name (A to Z)       | Name (Z to A)       |
+      | Price (high to low) | Price (low to high) |
+      | Price (low to high) | Price (high to low) |
 
   Scenario: A product opens its own detail page
     When I click on the name of the product "Sauce Labs Bolt T-Shirt"
